@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Cellu</string>
+    <string name="home_title">מצב הסוללה</string>
+    <string name="level">רמת טעינה</string>
+    <string name="temperature">טמפרטורה</string>
+    <string name="charging_yes">בטעינה</string>
+    <string name="charging_no">לא בטעינה</string>
+    <string name="scan_soon">הסריקה והציון יגיעו בגרסה הבאה</string>
+</resources>

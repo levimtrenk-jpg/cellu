@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Cellu</string>
+    <string name="home_title">Battery status</string>
+    <string name="level">Charge level</string>
+    <string name="temperature">Temperature</string>
+    <string name="charging_yes">Charging</string>
+    <string name="charging_no">Not charging</string>
+    <string name="scan_soon">Scan and score arrive in the next build</string>
+</resources>
