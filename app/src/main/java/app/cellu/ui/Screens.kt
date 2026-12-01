@@ -62,7 +62,7 @@ fun CelluApp() {
     BackHandler(enabled = settings) { settings = false }
     BackHandler(enabled = !settings && tab != 0) { tab = 0 }
 
-    val rescan = { tick++ }
+    val rescan: () -> Unit = { tick++ }
     Column(Modifier.fillMaxSize().background(CelluColors.Blue).statusBarsPadding()) {
         Box(Modifier.weight(1f)) {
             if (settings) SettingsScreen(onBack = { settings = false }, onDeleted = { ScanStore.reset(); rescan() })
