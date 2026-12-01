@@ -13,12 +13,11 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - name: Require signing key
-        env: { KS: '${{ secrets.KEYSTORE_B64 }}' }
-        run: test -n "$KS" || { echo "KEYSTORE_B64 secret is missing"; exit 1; }
-      - name: Decode keystore
-        env: { KS: '${{ secrets.KEYSTORE_B64 }}' }
-        run: echo "$KS" | base64 -d > "$RUNNER_TEMP/cellu.jks"
+      - name: Decrypt signing key
+        env: { PW: '${{ secrets.KEYSTORE_PASSWORD }}' }
+        run: |
+          test -n "$PW" || { echo "KEYSTORE_PASSWORD secret is missing"; exit 1; }
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in signing/cellu.jks.enc -out "$RUNNER_TEMP/cellu.jks" -pass env:PW
       - name: Build signed APK
         env:
           CELLU_VERSION: ${{ github.ref_name }}
