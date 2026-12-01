@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סלו | Cellu</title>
+<meta name="description" content="סלו מוצאת למה הסוללה מתרוקנת ומתקנת בלחיצה. חינם, בלי פרסומות, לאנדרואיד.">
+<style>
+:root{--bg:#F4F6FA;--fg:#0B132B;--muted:#4A5578;--card:#fff;--line:#DDE2EE;--btn:#0B132B;--btnfg:#39FF88}
+@media (prefers-color-scheme:dark){:root{--bg:#0B132B;--fg:#F2F5FF;--muted:#A9B3D3;--card:#131C3A;--line:#27315A;--btn:#39FF88;--btnfg:#0B132B}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Assistant,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:40px 20px}
+h1{font:700 40px/1.1 Rubik,system-ui,sans-serif;margin:0 0 8px}h2{font:600 20px Rubik,system-ui,sans-serif;margin:32px 0 8px}
+p{margin:0 0 12px;color:var(--muted)}.btn{display:inline-block;background:var(--btn);color:var(--btnfg);font:600 18px Rubik,system-ui,sans-serif;padding:14px 24px;border-radius:14px;text-decoration:none;min-height:48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+ol{margin:0;padding-inline-start:22px;color:var(--muted)}a{color:inherit}footer{margin-top:40px;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body><main>
+<img src="assets/wordmark-he.svg" alt="סלו" height="48">
+<h1>הסוללה שלך, מתוקנת.</h1>
+<p>סלו סורקת את הטלפון, נותנת ציון 0 עד 100, ומתקנת בלחיצה את מה שמרוקן את הסוללה. חינם, בלי פרסומות, ובלי חשבון.</p>
+<p><a class="btn" id="dl" href="https://github.com/levimtrenk-jpg/cellu/releases/latest/download/cellu.apk">הורדת האפליקציה (APK)</a></p>
+<p id="ver"></p>
+<h2>איך מתקינים</h2>
+<div class="card"><ol>
+<li>מורידים את הקובץ ופותחים אותו.</li>
+<li>אנדרואיד ישאל אם לאפשר התקנה מהדפדפן. מאשרים פעם אחת.</li>
+<li>פותחים את סלו ועוקבים אחרי ההרשאות. כל אחת מוסברת לפני שמבקשים אותה.</li>
+</ol></div>
+<h2>אימות הקובץ</h2>
+<p>לצד כל גרסה מפורסם סכום בקרה (sha256). האפליקציה בודקת אותו בעצמה לפני כל עדכון.</p>
+<h2>למי זה מתאים</h2>
+<p>לטלפוני אנדרואיד 8 ומעלה. אין גרסה לאייפון, כי iOS לא מאפשר לאפליקציה לקרוא צריכה לפי אפליקציה או לשנות הגדרות.</p>
+<footer><a href="privacy.html">פרטיות</a> · <a href="accessibility.html">נגישות</a> · <a href="https://github.com/levimtrenk-jpg/cellu/releases">כל הגרסאות</a></footer>
+<script>
+fetch('https://api.github.com/repos/levimtrenk-jpg/cellu/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.tag_name)document.getElementById('ver').textContent='גרסה אחרונה: '+j.tag_name}).catch(function(){});
+</script>
+</main></body></html>
