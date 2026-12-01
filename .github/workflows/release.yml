@@ -1,7 +1,9 @@
 name: release
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -13,6 +15,8 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
+      - name: Read version
+        run: echo "VER=v$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_ENV"
       - name: Decrypt signing key
         env: { PW: '${{ secrets.KEYSTORE_PASSWORD }}' }
         run: |
@@ -20,7 +24,7 @@ jobs:
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in signing/cellu.jks.enc -out "$RUNNER_TEMP/cellu.jks" -pass env:PW
       - name: Build signed APK
         env:
-          CELLU_VERSION: ${{ github.ref_name }}
+          CELLU_VERSION: ${{ env.VER }}
           CELLU_KEYSTORE: ${{ runner.temp }}/cellu.jks
           CELLU_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           CELLU_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -32,6 +36,7 @@ jobs:
           sha256sum cellu.apk | cut -d' ' -f1 > cellu.apk.sha256
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.VER }}
           files: |
             cellu.apk
             cellu.apk.sha256
