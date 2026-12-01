@@ -342,6 +342,8 @@ fun SettingsScreen(tick: Int, onBack: () -> Unit, onOpenDoc: (Int) -> Unit, onDe
             }
             Body(stringResource(R.string.guard_body))
         }
+        var night by remember { mutableStateOf(Store.nightSaver(ctx)) }
+        var charge by remember { mutableStateOf(Store.chargeAlert(ctx)) }
         Panel {
             Text(stringResource(R.string.privacy_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
             Body(stringResource(R.string.privacy_body))
@@ -350,8 +352,6 @@ fun SettingsScreen(tick: Int, onBack: () -> Unit, onOpenDoc: (Int) -> Unit, onDe
             }
             if (deleted) Body(stringResource(R.string.deleted), muted = false)
         }
-        var night by remember { mutableStateOf(Store.nightSaver(ctx)) }
-        var charge by remember { mutableStateOf(Store.chargeAlert(ctx)) }
         val notifAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
         ToggleRow(stringResource(R.string.night_title), stringResource(R.string.night_body), night) { on ->
             Haptics.tick(view)
