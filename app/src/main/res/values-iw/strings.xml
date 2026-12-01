@@ -100,4 +100,15 @@
     <string name="charge_body">מודיעה כשהטעינה עוברת 80%. נבדק כל 15 דקות, לכן ייתכן שתעבור מעט.</string>
     <string name="notif_charge_title">הסוללה עברה 80%</string>
     <string name="notif_charge_body">אפשר לנתק עכשיו, זה טוב לסוללה.</string>
+
+    <string name="update_title">בדיקת עדכונים</string>
+    <string name="update_body">גרסה %1$s. כשנכנסים להגדרות (לכל היותר פעם ביום) בודקת אם יש גרסה חדשה ב-GitHub, ולעולם לא מתקינה בלי הלחיצה שלך.</string>
+    <string name="update_check">בדיקה עכשיו</string>
+    <string name="update_checking">בודקת…</string>
+    <string name="update_latest">יש לך את הגרסה האחרונה.</string>
+    <string name="update_offline">לא הצלחתי להגיע לשרת העדכונים. נסה שוב מאוחר יותר.</string>
+    <string name="update_found">גרסה %1$s זמינה.</string>
+    <string name="update_install">הורדה והתקנה</string>
+    <string name="update_downloading">מורידה ומאמתת…</string>
+    <string name="update_bad">הקובץ שהורד לא תאם לסכום הבקרה שלו, ולכן לא הותקן.</string>
 </resources>

@@ -100,4 +100,15 @@
     <string name="charge_body">Tells you when charging passes 80%. Checked every 15 minutes, so it can pass a little.</string>
     <string name="notif_charge_title">Battery passed 80%</string>
     <string name="notif_charge_body">You can unplug now to be kind to the battery.</string>
+
+    <string name="update_title">Check for updates</string>
+    <string name="update_body">Version %1$s. When you open settings (at most once a day) it looks for a new version on GitHub and never installs without your tap.</string>
+    <string name="update_check">Check now</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_latest">You have the latest version.</string>
+    <string name="update_offline">Could not reach the update server. Try again later.</string>
+    <string name="update_found">Version %1$s is available.</string>
+    <string name="update_install">Download and install</string>
+    <string name="update_downloading">Downloading and verifying…</string>
+    <string name="update_bad">The downloaded file did not match its checksum, so it was not installed.</string>
 </resources>

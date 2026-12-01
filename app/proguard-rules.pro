@@ -1,0 +1,3 @@
+-keep class app.cellu.widget.** { *; }
+-keep class app.cellu.tick.TickWorker { *; }
+-keep class app.cellu.guard.GuardWorker { *; }

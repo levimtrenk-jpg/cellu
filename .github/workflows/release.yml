@@ -1,0 +1,39 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Require signing key
+        env: { KS: '${{ secrets.KEYSTORE_B64 }}' }
+        run: test -n "$KS" || { echo "KEYSTORE_B64 secret is missing"; exit 1; }
+      - name: Decode keystore
+        env: { KS: '${{ secrets.KEYSTORE_B64 }}' }
+        run: echo "$KS" | base64 -d > "$RUNNER_TEMP/cellu.jks"
+      - name: Build signed APK
+        env:
+          CELLU_VERSION: ${{ github.ref_name }}
+          CELLU_KEYSTORE: ${{ runner.temp }}/cellu.jks
+          CELLU_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          CELLU_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          CELLU_KEY_ALIAS: cellu
+        run: gradle :app:testDebugUnitTest :app:assembleRelease --no-daemon
+      - name: Name and checksum
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk cellu.apk
+          sha256sum cellu.apk | cut -d' ' -f1 > cellu.apk.sha256
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            cellu.apk
+            cellu.apk.sha256
+          generate_release_notes: true

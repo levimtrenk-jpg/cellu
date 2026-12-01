@@ -342,6 +342,7 @@ fun SettingsScreen(tick: Int, onBack: () -> Unit, onOpenDoc: (Int) -> Unit, onDe
             }
             Body(stringResource(R.string.guard_body))
         }
+        UpdatePanel()
         var night by remember { mutableStateOf(Store.nightSaver(ctx)) }
         var charge by remember { mutableStateOf(Store.chargeAlert(ctx)) }
         Panel {
