@@ -1,0 +1,61 @@
+package app.cellu.data
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDate
+
+data class DayScore(val day: Long, val score: Int, val capacityMah: Int?)
+data class Sample(val time: Long, val level: Int, val charging: Boolean)
+
+/** Everything stays on the device in one private preferences file. */
+object Store {
+    private fun p(c: Context) = c.applicationContext.getSharedPreferences("cellu", Context.MODE_PRIVATE)
+
+    fun today(): Long = LocalDate.now().toEpochDay()
+
+    fun history(c: Context): List<DayScore> {
+        val raw = p(c).getString("history", null) ?: return emptyList()
+        return runCatching {
+            val a = JSONArray(raw)
+            (0 until a.length()).map {
+                val o = a.getJSONObject(it)
+                DayScore(o.getLong("d"), o.getInt("s"), if (o.has("c")) o.getInt("c") else null)
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun recordScan(c: Context, day: Long, score: Int, capacityMah: Int?) {
+        val list = history(c).filter { it.day != day } + DayScore(day, score, capacityMah)
+        val a = JSONArray()
+        list.sortedBy { it.day }.takeLast(120).forEach {
+            a.put(JSONObject().put("d", it.day).put("s", it.score).also { o -> it.capacityMah?.let { v -> o.put("c", v) } })
+        }
+        p(c).edit().putString("history", a.toString()).apply()
+    }
+
+    /** Consecutive days with a check-in, still alive if today has none yet but yesterday does. */
+    fun streak(history: List<DayScore>, today: Long): Int {
+        val days = history.map { it.day }.toSet()
+        var d = if (today in days) today else today - 1
+        var n = 0
+        while (d in days) { n++; d-- }
+        return n
+    }
+
+    fun guardEnabled(c: Context) = p(c).getBoolean("guard", true)
+    fun setGuard(c: Context, v: Boolean) = p(c).edit().putBoolean("guard", v).apply()
+
+    fun lastSample(c: Context): Sample? = p(c).getString("sample", null)?.split(",")?.takeIf { it.size == 3 }?.let {
+        runCatching { Sample(it[0].toLong(), it[1].toInt(), it[2] == "1") }.getOrNull()
+    }
+    fun setLastSample(c: Context, s: Sample) = p(c).edit().putString("sample", "${s.time},${s.level},${if (s.charging) 1 else 0}").apply()
+
+    fun cooldownOk(c: Context, key: String, now: Long, ms: Long = 3 * 3600_000L) = now - p(c).getLong("cd_$key", 0L) >= ms
+    fun markCooldown(c: Context, key: String, now: Long) = p(c).edit().putLong("cd_$key", now).apply()
+
+    fun savePrev(c: Context, key: String, value: Int) = p(c).edit().putInt("prev_$key", value).apply()
+    fun prev(c: Context, key: String): Int? = p(c).takeIf { it.contains("prev_$key") }?.getInt("prev_$key", 0)
+
+    fun clearAll(c: Context) = p(c).edit().clear().apply()
+}

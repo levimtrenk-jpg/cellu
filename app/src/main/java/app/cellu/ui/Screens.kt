@@ -1,0 +1,321 @@
+package app.cellu.ui
+
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import app.cellu.BuildConfig
+import app.cellu.R
+import app.cellu.coach.ScanStore
+import app.cellu.data.FixKind
+import app.cellu.data.Issue
+import app.cellu.data.IssueId
+import app.cellu.data.Scan
+import app.cellu.data.Store
+import app.cellu.fixes.Fixes
+import app.cellu.guard.Guard
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+@Composable
+fun CelluApp() {
+    val ctx = LocalContext.current
+    val view = LocalView.current
+    var tab by remember { mutableIntStateOf(0) }
+    var settings by remember { mutableStateOf(false) }
+    var tick by remember { mutableIntStateOf(-1) }
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) tick++ }
+        owner.lifecycle.addObserver(o)
+        onDispose { owner.lifecycle.removeObserver(o) }
+    }
+    LaunchedEffect(tick) {
+        if (tick < 0) return@LaunchedEffect
+        val r = withContext(Dispatchers.Default) { Scan.run(ctx) }
+        ScanStore.update(ctx, r)
+    }
+    LaunchedEffect(Unit) { if (Store.guardEnabled(ctx) && Guard.notificationsAllowed(ctx)) Guard.schedule(ctx) }
+    BackHandler(enabled = settings) { settings = false }
+    BackHandler(enabled = !settings && tab != 0) { tab = 0 }
+
+    val rescan = { tick++ }
+    Column(Modifier.fillMaxSize().background(CelluColors.Blue).statusBarsPadding()) {
+        Box(Modifier.weight(1f)) {
+            if (settings) SettingsScreen(onBack = { settings = false }, onDeleted = { ScanStore.reset(); rescan() })
+            else when (tab) {
+                0 -> HomeScreen(tick, onFix = { Haptics.tick(view); tab = 1 }, onSettings = { Haptics.click(view); settings = true })
+                1 -> FixesScreen(onChanged = rescan)
+                else -> ProgressScreen()
+            }
+        }
+        if (!settings) NavBar(tab) { Haptics.tick(view); tab = it }
+    }
+}
+
+@Composable
+private fun NavBar(selected: Int, onSelect: (Int) -> Unit) {
+    val labels = listOf(R.string.nav_home, R.string.nav_fixes, R.string.nav_progress)
+    Row(Modifier.fillMaxWidth().background(CelluColors.Blue).navigationBarsPadding()) {
+        labels.forEachIndexed { i, l ->
+            Column(
+                Modifier.weight(1f).heightIn(min = 56.dp).clickable { onSelect(i) }.padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+            ) {
+                Box(Modifier.size(width = 24.dp, height = 4.dp).background(if (i == selected) CelluColors.Green else CelluColors.Blue, RoundedCornerShape(2.dp)))
+                Spacer(Modifier.height(6.dp))
+                Text(stringResource(l), color = if (i == selected) CelluColors.Green else CelluColors.Muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun scoreLabel(score: Int) = stringResource(when { score >= 80 -> R.string.score_good; score >= 55 -> R.string.score_ok; else -> R.string.score_bad })
+
+@Composable
+fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
+    val ctx = LocalContext.current
+    val r = ScanStore.result
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        Store.setGuard(ctx, ok); if (ok) Guard.schedule(ctx)
+    }
+    val notifOk = remember(tick) { Guard.notificationsAllowed(ctx) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Cellu", color = CelluColors.Ice, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Box(Modifier.heightIn(min = 48.dp).clickable { onSettings() }.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.settings), color = CelluColors.Muted, fontSize = 14.sp)
+            }
+        }
+        Panel(Modifier.padding(vertical = 4.dp)) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (r == null) {
+                    ScoreRing(0f, "…")
+                    Body(stringResource(R.string.scanning))
+                } else {
+                    ScoreRing(r.score / 100f, r.score.toString())
+                    Text(scoreLabel(r.score), color = CelluColors.Ice, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    val gain = r.issues.sumOf { it.penalty }
+                    Body(if (gain > 0) stringResource(R.string.gain_points, gain) else stringResource(R.string.all_good))
+                }
+            }
+        }
+        if (r != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Tile(stringResource(R.string.level), "${r.battery.levelPercent}%", Modifier.weight(1f))
+                Tile(stringResource(R.string.temperature), "%.1f°".format(r.battery.temperatureC), Modifier.weight(1f))
+                Tile("", stringResource(if (r.battery.charging) R.string.charging_yes else R.string.charging_no), Modifier.weight(1f))
+            }
+            if (!r.usageAccess) {
+                Panel {
+                    Text(stringResource(R.string.usage_title), color = CelluColors.Ice, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Body(stringResource(R.string.usage_body))
+                    Body(stringResource(R.string.partial_note))
+                    SecondaryButton(stringResource(R.string.allow)) { ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
+            }
+            if (!notifOk) {
+                Panel {
+                    Text(stringResource(R.string.guard_title), color = CelluColors.Ice, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Body(stringResource(R.string.guard_body))
+                    SecondaryButton(stringResource(R.string.enable)) { if (Build.VERSION.SDK_INT >= 33) notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+                }
+            }
+            if (r.topApps.isNotEmpty()) {
+                Panel {
+                    Text(stringResource(R.string.top_apps), color = CelluColors.Ice, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    r.topApps.forEach {
+                        Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(it.label, color = CelluColors.Ice, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                            Text(fmtDuration(it.foregroundMs + it.serviceMs), color = CelluColors.Muted, fontSize = 13.sp)
+                        }
+                    }
+                }
+            }
+            val n = r.issues.size
+            PrimaryButton(
+                text = when { n == 0 -> stringResource(R.string.all_good); n == 1 -> stringResource(R.string.fix_one); else -> stringResource(R.string.fix_issues, n) },
+                enabled = n > 0,
+            ) { onFix() }
+        }
+    }
+}
+
+@Composable
+private fun Tile(label: String, value: String, modifier: Modifier) {
+    Column(modifier.background(CelluColors.Surface, RoundedCornerShape(16.dp)).padding(12.dp)) {
+        Text(value, color = CelluColors.Ice, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        if (label.isNotEmpty()) Text(label, color = CelluColors.Muted, fontSize = 12.sp)
+    }
+}
+
+@Composable private fun issueTitle(i: Issue) = when (i.id) {
+    IssueId.SCREEN_TIMEOUT -> stringResource(R.string.issue_timeout_title)
+    IssueId.BRIGHTNESS -> stringResource(R.string.issue_brightness_title)
+    IssueId.NFC -> stringResource(R.string.issue_nfc_title)
+    IssueId.BLUETOOTH -> stringResource(R.string.issue_bt_title)
+    IssueId.LOCATION -> stringResource(R.string.issue_loc_title)
+    IssueId.HEAT -> stringResource(R.string.issue_heat_title)
+    IssueId.BACKGROUND_APP -> stringResource(R.string.issue_bg_title, i.param ?: "")
+    IssueId.HEALTH -> stringResource(R.string.issue_health_title)
+}
+
+@Composable private fun issueDetail(i: Issue) = when (i.id) {
+    IssueId.SCREEN_TIMEOUT -> stringResource(R.string.issue_timeout_detail, fmtSeconds(i.durationMs))
+    IssueId.BRIGHTNESS -> stringResource(R.string.issue_brightness_detail)
+    IssueId.NFC -> stringResource(R.string.issue_nfc_detail)
+    IssueId.BLUETOOTH -> stringResource(R.string.issue_bt_detail)
+    IssueId.LOCATION -> stringResource(R.string.issue_loc_detail)
+    IssueId.HEAT -> stringResource(R.string.issue_heat_detail, i.param ?: "")
+    IssueId.BACKGROUND_APP -> stringResource(R.string.issue_bg_detail, fmtDuration(i.durationMs))
+    IssueId.HEALTH -> stringResource(R.string.issue_health_detail)
+}
+
+@Composable private fun fmtSeconds(ms: Long): String {
+    val s = (ms / 1000).toInt()
+    return if (s >= 120) fmtDuration(ms) else stringResource(R.string.seconds, s)
+}
+
+@Composable private fun fixLabel(k: FixKind) = when (k) {
+    FixKind.WRITE_TIMEOUT -> stringResource(R.string.fix_timeout)
+    FixKind.WRITE_BRIGHTNESS -> stringResource(R.string.fix_brightness)
+    FixKind.OPEN_APP -> stringResource(R.string.fix_app)
+    else -> stringResource(R.string.open_settings)
+}
+
+@Composable
+fun FixesScreen(onChanged: () -> Unit) {
+    val ctx = LocalContext.current
+    val view = LocalView.current
+    val r = ScanStore.result
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Heading(stringResource(R.string.fixes_title))
+        if (r != null) {
+            val needsWrite = r.issues.any { Fixes.isDirect(it.fix) } && !r.canWriteSettings
+            if (needsWrite) Panel {
+                Text(stringResource(R.string.ws_title), color = CelluColors.Ice, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Body(stringResource(R.string.ws_body))
+                SecondaryButton(stringResource(R.string.allow)) { Fixes.openWriteSettings(ctx) }
+            }
+            if (r.issues.isEmpty()) Body(stringResource(R.string.fixes_none))
+            r.issues.forEach { i ->
+                Panel {
+                    Text(issueTitle(i), color = CelluColors.Ice, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Body(issueDetail(i))
+                    if (i.fix != FixKind.NONE) PrimaryButton(fixLabel(i.fix)) {
+                        val ok = Fixes.apply(ctx, i)
+                        if (ok) Haptics.confirm(view) else Haptics.reject(view)
+                        onChanged()
+                    }
+                }
+            }
+        }
+        if (ScanStore.fixed.isNotEmpty()) {
+            Text(stringResource(R.string.fixed_title), color = CelluColors.Green, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+            ScanStore.fixed.toList().forEach { i ->
+                Panel {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(issueTitle(i), color = CelluColors.Muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        if (Fixes.isDirect(i.fix)) SecondaryButton(stringResource(R.string.undo)) { Fixes.undo(ctx, i.fix); Haptics.undo(view); onChanged() }
+                        else Text(stringResource(R.string.fixed_done), color = CelluColors.Green, fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ProgressScreen() {
+    val ctx = LocalContext.current
+    val r = ScanStore.result
+    val history = remember(r) { Store.history(ctx) }
+    val today = Store.today()
+    val streak = Store.streak(history, today)
+    val week = (6 downTo 0).map { d -> history.firstOrNull { it.day == today - d } }
+    val scores = week.mapNotNull { it?.score }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Heading(stringResource(R.string.progress_title))
+        Panel {
+            Text(stringResource(R.string.streak_title), color = CelluColors.Muted, fontSize = 13.sp)
+            Text(stringResource(R.string.streak_days, streak), color = CelluColors.Ice, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            if (scores.isNotEmpty()) Body(stringResource(R.string.week_avg, scores.average().toInt())) else Body(stringResource(R.string.no_data))
+        }
+        Panel {
+            Row(Modifier.fillMaxWidth().height(110.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                week.forEach { d ->
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                        Box(Modifier.fillMaxWidth().height(((d?.score ?: 0) * 0.8f).dp.coerceAtLeast(4.dp)).background(if (d != null) CelluColors.Green else CelluColors.Track, RoundedCornerShape(6.dp)))
+                    }
+                }
+            }
+        }
+        Panel {
+            Text(stringResource(R.string.capacity_title), color = CelluColors.Muted, fontSize = 13.sp)
+            val cap = r?.capacityMah ?: history.lastOrNull { it.capacityMah != null }?.capacityMah
+            if (cap != null) Text(stringResource(R.string.capacity_value, cap), color = CelluColors.Ice, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+            else Body(stringResource(R.string.capacity_na))
+            Body(stringResource(R.string.capacity_note))
+        }
+    }
+}
+
+@Composable
+fun SettingsScreen(onBack: () -> Unit, onDeleted: () -> Unit) {
+    val ctx = LocalContext.current
+    val view = LocalView.current
+    var guard by remember { mutableStateOf(Store.guardEnabled(ctx)) }
+    var deleted by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.heightIn(min = 48.dp).clickable { Haptics.click(view); onBack() }.padding(end = 16.dp), contentAlignment = Alignment.CenterStart) {
+                Text(stringResource(R.string.back), color = CelluColors.Green, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Heading(stringResource(R.string.settings_title))
+        }
+        Panel {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.guard_toggle), color = CelluColors.Ice, fontSize = 16.sp)
+                Switch(checked = guard, onCheckedChange = {
+                    Haptics.tick(view); guard = it; Store.setGuard(ctx, it)
+                    if (it && Guard.notificationsAllowed(ctx)) Guard.schedule(ctx) else if (!it) Guard.cancel(ctx)
+                }, colors = SwitchDefaults.colors(checkedTrackColor = CelluColors.Green, checkedThumbColor = CelluColors.Blue))
+            }
+            Body(stringResource(R.string.guard_body))
+        }
+        Panel {
+            Text(stringResource(R.string.privacy_title), color = CelluColors.Ice, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Body(stringResource(R.string.privacy_body))
+            SecondaryButton(stringResource(R.string.delete_data)) {
+                Store.clearAll(ctx); Guard.cancel(ctx); Haptics.confirm(view); deleted = true; guard = true; onDeleted()
+            }
+            if (deleted) Body(stringResource(R.string.deleted), muted = false)
+        }
+        Body(stringResource(R.string.language_note))
+        Body(stringResource(R.string.version, BuildConfig.VERSION_NAME))
+    }
+}
