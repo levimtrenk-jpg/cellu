@@ -77,4 +77,19 @@
     <string name="notif_heat_body">Temperature is %1$s°. Consider stopping charging and closing heavy apps.</string>
     <string name="notif_drain_title">The battery is draining fast</string>
     <string name="notif_drain_body">About %1$d%% per hour.</string>
+
+    <string name="score_desc">Score %1$d out of 100</string>
+    <string name="installed_ago">Installed %1$d days ago</string>
+    <string name="unused_title">Apps you have not opened in 30 days</string>
+    <string name="unused_days">Last opened %1$d days ago</string>
+    <string name="unused_never">Not opened in the last 90 days</string>
+    <string name="uninstall">Uninstall</string>
+    <string name="opt_title">Keep the guard running</string>
+    <string name="opt_body">Some phones pause background checks to save power. Allow Cellu to run freely so alerts arrive on time.</string>
+    <string name="privacy_policy_title">Privacy policy</string>
+    <string name="privacy_policy_body">Last updated: December 2026\n\nCellu helps you find what drains your battery. It has no account, no ads and no analytics.\n\nStays on your phone: battery readings, a summary of app usage, your daily scores and your settings. None of it is uploaded.\n\nNetwork use, two things only:\n1. Update check. Cellu asks GitHub for the latest version number. GitHub sees your IP address, like any website you open. You can turn this off in Settings.\n2. Crash reports. Off by default. If you turn them on, a crash sends the error and your phone model to Sentry. No name, account or contacts.\n\nPermissions and why:\n• Usage access: to see which apps stay active in the background.\n• Change system settings: to shorten screen timeout and turn on auto brightness when you tap a fix. You can undo each one.\n• Notifications: for guard alerts.\n• Battery optimization exemption: so the hourly check is not paused.\n• Install apps: only to install an update that you approve.\n• Internet: for the two uses above.\n\nDelete your data: Settings, Delete all my data. Uninstalling removes everything too.\n\nCellu is not meant for children under 13.</string>
+    <string name="accessibility_title">Accessibility statement</string>
+    <string name="accessibility_body">Last updated: December 2026\n\nWe aim for the Israeli standard IS 5568 and WCAG 2.2 level AA.\n\nWhat we did:\n• Text contrast is at least 4.5 to 1.\n• Touch targets are at least 48 dp.\n• The score has a text description for screen readers.\n• Text follows the system font size.\n• The app works right to left and in Hebrew and English.\n• Every action gives touch feedback.\n\nKnown gaps:\n• Cellu has not yet been audited by an accessibility specialist or tested with TalkBack on many phones.\n• The weekly bars on the Progress screen have no text alternative yet.\n\nIf you hit a barrier, write to us on the project page and we will answer as soon as we can.</string>
+    <string name="licenses_title">Licenses</string>
+    <string name="licenses_body">Cellu is built with these open source parts.\n\nAndroid Jetpack and Compose, WorkManager, Kotlin: Apache License 2.0.\nSentry Android SDK: MIT License.\nRubik font (The Rubik Project Authors) and Assistant font (The Assistant Project Authors): SIL Open Font License 1.1.\n\nFull license texts are on the project page.</string>
 </resources>

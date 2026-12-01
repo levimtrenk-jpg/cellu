@@ -1,6 +1,6 @@
 package app.cellu.data
 
-data class AppUsage(val pkg: String, val label: String, val foregroundMs: Long, val serviceMs: Long)
+data class AppUsage(val pkg: String, val label: String, val foregroundMs: Long, val serviceMs: Long, val installedDaysAgo: Int? = null)
 
 enum class IssueId { SCREEN_TIMEOUT, BRIGHTNESS, NFC, BLUETOOTH, LOCATION, HEAT, BACKGROUND_APP, HEALTH }
 enum class FixKind { WRITE_TIMEOUT, WRITE_BRIGHTNESS, OPEN_NFC, OPEN_BLUETOOTH, OPEN_LOCATION, OPEN_APP, NONE }

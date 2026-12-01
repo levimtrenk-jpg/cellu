@@ -50,7 +50,8 @@ object UsageScanner {
         val pm = ctx.packageManager
         return (fg.keys + svc.keys).filter { it != ctx.packageName }.map { pkg ->
             val label = try { pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString() } catch (_: PackageManager.NameNotFoundException) { pkg }
-            AppUsage(pkg, label, fg[pkg] ?: 0L, svc[pkg] ?: 0L)
+            val ago = runCatching { ((end - pm.getPackageInfo(pkg, 0).firstInstallTime) / 86_400_000L).toInt() }.getOrNull()?.takeIf { it in 0..14 }
+            AppUsage(pkg, label, fg[pkg] ?: 0L, svc[pkg] ?: 0L, ago)
         }.sortedByDescending { it.foregroundMs + it.serviceMs }
     }
 }

@@ -35,7 +35,7 @@ fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean 
             .clickable(enabled = enabled) { Haptics.click(v); onClick() }
             .padding(horizontal = 16.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, color = if (enabled) CelluColors.Blue else CelluColors.Muted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) }
+    ) { Text(text, color = if (enabled) CelluColors.Blue else CelluColors.Muted, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) }
 }
 
 @Composable
@@ -45,11 +45,11 @@ fun SecondaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> 
         modifier.heightIn(min = 48.dp).border(1.dp, CelluColors.Green, RoundedCornerShape(14.dp))
             .clickable { Haptics.click(v); onClick() }.padding(horizontal = 16.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, color = CelluColors.Green, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+    ) { Text(text, color = CelluColors.Green, fontSize = 14.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold) }
 }
 
 @Composable
-fun Heading(text: String) = Text(text, color = CelluColors.Ice, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+fun Heading(text: String) = Text(text, color = CelluColors.Ice, fontSize = 24.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
 
 @Composable
 fun Body(text: String, muted: Boolean = true) = Text(text, color = if (muted) CelluColors.Muted else CelluColors.Ice, fontSize = 14.sp, lineHeight = 20.sp)

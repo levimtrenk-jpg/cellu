@@ -8,6 +8,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,6 +40,9 @@ import app.cellu.data.Scan
 import app.cellu.data.Store
 import app.cellu.fixes.Fixes
 import app.cellu.guard.Guard
+import app.cellu.usage.UnusedApps
+import android.net.Uri
+import android.os.PowerManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -46,6 +52,8 @@ fun CelluApp() {
     val view = LocalView.current
     var tab by remember { mutableIntStateOf(0) }
     var settings by remember { mutableStateOf(false) }
+    var doc by remember { mutableIntStateOf(0) }
+    var splash by rememberSaveable { mutableStateOf(true) }
     var tick by remember { mutableIntStateOf(-1) }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
@@ -59,13 +67,16 @@ fun CelluApp() {
         ScanStore.update(ctx, r)
     }
     LaunchedEffect(Unit) { if (Store.guardEnabled(ctx) && Guard.notificationsAllowed(ctx)) Guard.schedule(ctx) }
-    BackHandler(enabled = settings) { settings = false }
+    BackHandler(enabled = doc != 0) { doc = 0 }
+    BackHandler(enabled = settings && doc == 0) { settings = false }
     BackHandler(enabled = !settings && tab != 0) { tab = 0 }
 
     val rescan: () -> Unit = { tick++ }
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(CelluColors.Blue).statusBarsPadding()) {
         Box(Modifier.weight(1f)) {
-            if (settings) SettingsScreen(onBack = { settings = false }, onDeleted = { ScanStore.reset(); rescan() })
+            if (doc != 0) DocScreen(doc) { doc = 0 }
+            else if (settings) SettingsScreen(tick = tick, onBack = { settings = false }, onOpenDoc = { doc = it }, onDeleted = { ScanStore.reset(); rescan() })
             else when (tab) {
                 0 -> HomeScreen(tick, onFix = { Haptics.tick(view); tab = 1 }, onSettings = { Haptics.click(view); settings = true })
                 1 -> FixesScreen(onChanged = rescan)
@@ -73,6 +84,8 @@ fun CelluApp() {
             }
         }
         if (!settings) NavBar(tab) { Haptics.tick(view); tab = it }
+    }
+    if (splash) SplashOverlay { splash = false }
     }
 }
 
@@ -82,12 +95,12 @@ private fun NavBar(selected: Int, onSelect: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().background(CelluColors.Blue).navigationBarsPadding()) {
         labels.forEachIndexed { i, l ->
             Column(
-                Modifier.weight(1f).heightIn(min = 56.dp).clickable { onSelect(i) }.padding(vertical = 8.dp),
+                Modifier.weight(1f).heightIn(min = 56.dp).selectable(selected = i == selected, role = Role.Tab) { onSelect(i) }.padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 Box(Modifier.size(width = 24.dp, height = 4.dp).background(if (i == selected) CelluColors.Green else CelluColors.Blue, RoundedCornerShape(2.dp)))
                 Spacer(Modifier.height(6.dp))
-                Text(stringResource(l), color = if (i == selected) CelluColors.Green else CelluColors.Muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Text(stringResource(l), color = if (i == selected) CelluColors.Green else CelluColors.Muted, fontSize = 13.sp, fontFamily = Rubik, fontWeight = FontWeight.Medium)
             }
         }
     }
@@ -106,7 +119,7 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
     val notifOk = remember(tick) { Guard.notificationsAllowed(ctx) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Cellu", color = CelluColors.Ice, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text("Cellu", color = CelluColors.Ice, fontSize = 24.sp, fontFamily = Rubik, fontWeight = FontWeight.Bold)
             Box(Modifier.heightIn(min = 48.dp).clickable { onSettings() }.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.settings), color = CelluColors.Muted, fontSize = 14.sp)
             }
@@ -117,8 +130,8 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
                     ScoreRing(0f, "…")
                     Body(stringResource(R.string.scanning))
                 } else {
-                    ScoreRing(r.score / 100f, r.score.toString())
-                    Text(scoreLabel(r.score), color = CelluColors.Ice, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    ScoreRing(r.score / 100f, r.score.toString(), description = stringResource(R.string.score_desc, r.score))
+                    Text(scoreLabel(r.score), color = CelluColors.Ice, fontSize = 18.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
                     val gain = r.issues.sumOf { it.penalty }
                     Body(if (gain > 0) stringResource(R.string.gain_points, gain) else stringResource(R.string.all_good))
                 }
@@ -132,7 +145,7 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
             }
             if (!r.usageAccess) {
                 Panel {
-                    Text(stringResource(R.string.usage_title), color = CelluColors.Ice, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.usage_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
                     Body(stringResource(R.string.usage_body))
                     Body(stringResource(R.string.partial_note))
                     SecondaryButton(stringResource(R.string.allow)) { ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -140,17 +153,21 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
             }
             if (!notifOk) {
                 Panel {
-                    Text(stringResource(R.string.guard_title), color = CelluColors.Ice, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.guard_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
                     Body(stringResource(R.string.guard_body))
                     SecondaryButton(stringResource(R.string.enable)) { if (Build.VERSION.SDK_INT >= 33) notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
                 }
             }
+            if (notifOk && Store.guardEnabled(ctx) && !batteryExempt(ctx)) OptimizationPanel()
             if (r.topApps.isNotEmpty()) {
                 Panel {
-                    Text(stringResource(R.string.top_apps), color = CelluColors.Ice, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.top_apps), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
                     r.topApps.forEach {
                         Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(it.label, color = CelluColors.Ice, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                            Column(Modifier.weight(1f)) {
+                                Text(it.label, color = CelluColors.Ice, fontSize = 14.sp)
+                                it.installedDaysAgo?.let { d -> Text(stringResource(R.string.installed_ago, d), color = CelluColors.Green, fontSize = 12.sp) }
+                            }
                             Text(fmtDuration(it.foregroundMs + it.serviceMs), color = CelluColors.Muted, fontSize = 13.sp)
                         }
                     }
@@ -168,7 +185,7 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
 @Composable
 private fun Tile(label: String, value: String, modifier: Modifier) {
     Column(modifier.background(CelluColors.Surface, RoundedCornerShape(16.dp)).padding(12.dp)) {
-        Text(value, color = CelluColors.Ice, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Text(value, color = CelluColors.Ice, fontSize = 18.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
         if (label.isNotEmpty()) Text(label, color = CelluColors.Muted, fontSize = 12.sp)
     }
 }
@@ -217,14 +234,14 @@ fun FixesScreen(onChanged: () -> Unit) {
         if (r != null) {
             val needsWrite = r.issues.any { Fixes.isDirect(it.fix) } && !r.canWriteSettings
             if (needsWrite) Panel {
-                Text(stringResource(R.string.ws_title), color = CelluColors.Ice, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.ws_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
                 Body(stringResource(R.string.ws_body))
                 SecondaryButton(stringResource(R.string.allow)) { Fixes.openWriteSettings(ctx) }
             }
             if (r.issues.isEmpty()) Body(stringResource(R.string.fixes_none))
             r.issues.forEach { i ->
                 Panel {
-                    Text(issueTitle(i), color = CelluColors.Ice, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(issueTitle(i), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
                     Body(issueDetail(i))
                     if (i.fix != FixKind.NONE) PrimaryButton(fixLabel(i.fix)) {
                         val ok = Fixes.apply(ctx, i)
@@ -234,8 +251,25 @@ fun FixesScreen(onChanged: () -> Unit) {
                 }
             }
         }
+        val unused by produceState(emptyList<app.cellu.usage.UnusedApp>(), r) {
+            value = if (r?.usageAccess == true) withContext(Dispatchers.Default) { runCatching { UnusedApps.find(ctx) }.getOrDefault(emptyList()) } else emptyList()
+        }
+        if (unused.isNotEmpty()) {
+            Text(stringResource(R.string.unused_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+            unused.forEach { a ->
+                Panel {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(a.label, color = CelluColors.Ice, fontSize = 14.sp)
+                            Text(if (a.daysSince != null) stringResource(R.string.unused_days, a.daysSince) else stringResource(R.string.unused_never), color = CelluColors.Muted, fontSize = 12.sp)
+                        }
+                        SecondaryButton(stringResource(R.string.uninstall)) { ctx.startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:${a.pkg}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }
+                }
+            }
+        }
         if (ScanStore.fixed.isNotEmpty()) {
-            Text(stringResource(R.string.fixed_title), color = CelluColors.Green, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.fixed_title), color = CelluColors.Green, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
             ScanStore.fixed.toList().forEach { i ->
                 Panel {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -262,7 +296,7 @@ fun ProgressScreen() {
         Heading(stringResource(R.string.progress_title))
         Panel {
             Text(stringResource(R.string.streak_title), color = CelluColors.Muted, fontSize = 13.sp)
-            Text(stringResource(R.string.streak_days, streak), color = CelluColors.Ice, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.streak_days, streak), color = CelluColors.Ice, fontSize = 32.sp, fontFamily = Rubik, fontWeight = FontWeight.Bold)
             if (scores.isNotEmpty()) Body(stringResource(R.string.week_avg, scores.average().toInt())) else Body(stringResource(R.string.no_data))
         }
         Panel {
@@ -277,7 +311,7 @@ fun ProgressScreen() {
         Panel {
             Text(stringResource(R.string.capacity_title), color = CelluColors.Muted, fontSize = 13.sp)
             val cap = r?.capacityMah ?: history.lastOrNull { it.capacityMah != null }?.capacityMah
-            if (cap != null) Text(stringResource(R.string.capacity_value, cap), color = CelluColors.Ice, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+            if (cap != null) Text(stringResource(R.string.capacity_value, cap), color = CelluColors.Ice, fontSize = 24.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
             else Body(stringResource(R.string.capacity_na))
             Body(stringResource(R.string.capacity_note))
         }
@@ -285,7 +319,7 @@ fun ProgressScreen() {
 }
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onDeleted: () -> Unit) {
+fun SettingsScreen(tick: Int, onBack: () -> Unit, onOpenDoc: (Int) -> Unit, onDeleted: () -> Unit) {
     val ctx = LocalContext.current
     val view = LocalView.current
     var guard by remember { mutableStateOf(Store.guardEnabled(ctx)) }
@@ -293,7 +327,7 @@ fun SettingsScreen(onBack: () -> Unit, onDeleted: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.heightIn(min = 48.dp).clickable { Haptics.click(view); onBack() }.padding(end = 16.dp), contentAlignment = Alignment.CenterStart) {
-                Text(stringResource(R.string.back), color = CelluColors.Green, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.back), color = CelluColors.Green, fontSize = 14.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
             }
             Heading(stringResource(R.string.settings_title))
         }
@@ -308,14 +342,55 @@ fun SettingsScreen(onBack: () -> Unit, onDeleted: () -> Unit) {
             Body(stringResource(R.string.guard_body))
         }
         Panel {
-            Text(stringResource(R.string.privacy_title), color = CelluColors.Ice, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.privacy_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
             Body(stringResource(R.string.privacy_body))
             SecondaryButton(stringResource(R.string.delete_data)) {
                 Store.clearAll(ctx); Guard.cancel(ctx); Haptics.confirm(view); deleted = true; guard = true; onDeleted()
             }
             if (deleted) Body(stringResource(R.string.deleted), muted = false)
         }
+        if (guard && Guard.notificationsAllowed(ctx) && !remember(tick) { batteryExempt(ctx) }) OptimizationPanel()
+        listOf(1 to R.string.privacy_policy_title, 2 to R.string.accessibility_title, 3 to R.string.licenses_title).forEach { (id, label) ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(CelluColors.Surface, RoundedCornerShape(16.dp)).clickable { Haptics.click(view); onOpenDoc(id) }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(label), color = CelluColors.Ice, fontSize = 16.sp)
+            }
+        }
         Body(stringResource(R.string.language_note))
         Body(stringResource(R.string.version, BuildConfig.VERSION_NAME))
+    }
+}
+
+
+fun batteryExempt(ctx: android.content.Context): Boolean =
+    (ctx.getSystemService(android.content.Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
+
+@Composable
+fun OptimizationPanel() {
+    val ctx = LocalContext.current
+    Panel {
+        Text(stringResource(R.string.opt_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+        Body(stringResource(R.string.opt_body))
+        SecondaryButton(stringResource(R.string.allow)) {
+            runCatching { ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
+    }
+}
+
+@Composable
+fun DocScreen(id: Int, onBack: () -> Unit) {
+    val view = LocalView.current
+    val (title, body) = when (id) {
+        1 -> R.string.privacy_policy_title to R.string.privacy_policy_body
+        2 -> R.string.accessibility_title to R.string.accessibility_body
+        else -> R.string.licenses_title to R.string.licenses_body
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.heightIn(min = 48.dp).clickable { Haptics.click(view); onBack() }.padding(end = 16.dp), contentAlignment = Alignment.CenterStart) {
+                Text(stringResource(R.string.back), color = CelluColors.Green, fontSize = 14.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+            }
+            Heading(stringResource(title))
+        }
+        Text(stringResource(body), color = CelluColors.Ice, fontSize = 15.sp, lineHeight = 23.sp)
     }
 }
