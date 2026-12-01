@@ -41,6 +41,7 @@ import app.cellu.data.Store
 import app.cellu.fixes.Fixes
 import app.cellu.guard.Guard
 import app.cellu.usage.UnusedApps
+import app.cellu.tick.Tick
 import android.net.Uri
 import android.os.PowerManager
 import kotlinx.coroutines.Dispatchers
@@ -345,9 +346,21 @@ fun SettingsScreen(tick: Int, onBack: () -> Unit, onOpenDoc: (Int) -> Unit, onDe
             Text(stringResource(R.string.privacy_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
             Body(stringResource(R.string.privacy_body))
             SecondaryButton(stringResource(R.string.delete_data)) {
-                Store.clearAll(ctx); Guard.cancel(ctx); Haptics.confirm(view); deleted = true; guard = true; onDeleted()
+                Tick.nightTick(ctx, night = false); Store.clearAll(ctx); Guard.cancel(ctx); Tick.sync(ctx); night = false; charge = false; Haptics.confirm(view); deleted = true; guard = true; onDeleted()
             }
             if (deleted) Body(stringResource(R.string.deleted), muted = false)
+        }
+        var night by remember { mutableStateOf(Store.nightSaver(ctx)) }
+        var charge by remember { mutableStateOf(Store.chargeAlert(ctx)) }
+        val notifAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+        ToggleRow(stringResource(R.string.night_title), stringResource(R.string.night_body), night) { on ->
+            Haptics.tick(view)
+            if (on && !Fixes.canWrite(ctx)) Fixes.openWriteSettings(ctx)
+            else { night = on; Store.setNight(ctx, on); Tick.sync(ctx); if (!on) Tick.nightTick(ctx, night = false) }
+        }
+        ToggleRow(stringResource(R.string.charge_title), stringResource(R.string.charge_body), charge) { on ->
+            Haptics.tick(view); charge = on; Store.setChargeAlert(ctx, on); Tick.sync(ctx)
+            if (on && Build.VERSION.SDK_INT >= 33 && !Guard.notificationsAllowed(ctx)) notifAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
         if (guard && Guard.notificationsAllowed(ctx) && !remember(tick) { batteryExempt(ctx) }) OptimizationPanel()
         listOf(1 to R.string.privacy_policy_title, 2 to R.string.accessibility_title, 3 to R.string.licenses_title).forEach { (id, label) ->

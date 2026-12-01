@@ -92,4 +92,12 @@
     <string name="accessibility_body">עודכן לאחרונה: דצמבר 2026\n\nאנחנו שואפים לעמוד בתקן הישראלי ת״י 5568 וב-WCAG 2.2 ברמה AA.\n\nמה עשינו:\n• ניגודיות הטקסט היא לפחות 4.5 ל-1.\n• אזורי הלחיצה הם לפחות 48 dp.\n• לציון יש תיאור טקסטואלי לקורא מסך.\n• הטקסט עוקב אחרי גודל הגופן של המערכת.\n• האפליקציה עובדת מימין לשמאל, בעברית ובאנגלית.\n• כל פעולה מקבלת משוב במגע.\n\nפערים ידועים:\n• Cellu עדיין לא נבדקה על ידי מומחה נגישות ולא נבדקה עם TalkBack על טלפונים רבים.\n• לעמודות השבוע במסך ההתקדמות אין עדיין חלופה טקסטואלית.\n\nאם נתקלת במחסום, כתוב לנו בדף הפרויקט ונענה בהקדם.</string>
     <string name="licenses_title">רישיונות</string>
     <string name="licenses_body">Cellu בנויה מהרכיבים הפתוחים האלה.\n\nAndroid Jetpack ו-Compose, WorkManager, Kotlin: רישיון Apache 2.0.\nSentry Android SDK: רישיון MIT.\nגופן Rubik (The Rubik Project Authors) וגופן Assistant (The Assistant Project Authors): רישיון SIL Open Font 1.1.\n\nהטקסטים המלאים של הרישיונות נמצאים בדף הפרויקט.</string>
+
+    <string name="widget_desc">ציון הסוללה במבט אחד</string>
+    <string name="night_title">חיסכון לילה</string>
+    <string name="night_body">בין 23:00 ל-07:00 המסך נכבה אחרי 15 שניות. ההגדרה שלך חוזרת בבוקר. דורש הרשאה לשינוי הגדרות.</string>
+    <string name="charge_title">התראה ב-80%</string>
+    <string name="charge_body">מודיעה כשהטעינה עוברת 80%. נבדק כל 15 דקות, לכן ייתכן שתעבור מעט.</string>
+    <string name="notif_charge_title">הסוללה עברה 80%</string>
+    <string name="notif_charge_body">אפשר לנתק עכשיו, זה טוב לסוללה.</string>
 </resources>

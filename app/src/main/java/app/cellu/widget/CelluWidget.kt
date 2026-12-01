@@ -1,0 +1,62 @@
+package app.cellu.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.service.quicksettings.Tile
+import android.service.quicksettings.TileService
+import android.os.Build
+import android.widget.RemoteViews
+import app.cellu.MainActivity
+import app.cellu.R
+import app.cellu.coach.ScanStore
+import app.cellu.data.BatteryReader
+import app.cellu.data.Scan
+import app.cellu.score.scoreLabelRes
+import kotlin.concurrent.thread
+
+class CelluWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        val pending = goAsync()
+        thread { try { update(context, manager, ids) } finally { pending.finish() } }
+    }
+
+    companion object {
+        fun update(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
+            val r = runCatching { Scan.run(ctx) }.getOrNull()
+            val rv = RemoteViews(ctx.packageName, R.layout.widget_cellu)
+            rv.setTextViewText(R.id.w_score, r?.score?.toString() ?: "–")
+            rv.setTextViewText(R.id.w_label, if (r != null) ctx.getString(scoreLabelRes(r.score)) else ctx.getString(R.string.scanning))
+            rv.setTextViewText(R.id.w_battery, "${r?.battery?.levelPercent ?: BatteryReader.read(ctx).levelPercent}%")
+            val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            rv.setOnClickPendingIntent(R.id.w_root, open)
+            ids.forEach { mgr.updateAppWidget(it, rv) }
+        }
+
+        fun refresh(ctx: Context) {
+            val mgr = AppWidgetManager.getInstance(ctx)
+            val ids = mgr.getAppWidgetIds(ComponentName(ctx, CelluWidget::class.java))
+            if (ids.isNotEmpty()) update(ctx, mgr, ids)
+        }
+    }
+}
+
+class CelluTile : TileService() {
+    override fun onStartListening() {
+        val t = qsTile ?: return
+        t.label = "Cellu"
+        if (Build.VERSION.SDK_INT >= 29) t.subtitle = ScanStore.result?.score?.toString() ?: "${BatteryReader.read(this).levelPercent}%"
+        t.state = Tile.STATE_ACTIVE
+        t.updateTile()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onClick() {
+        val i = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_IMMUTABLE))
+        else startActivityAndCollapse(i)
+    }
+}

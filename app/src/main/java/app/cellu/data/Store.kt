@@ -57,5 +57,15 @@ object Store {
     fun savePrev(c: Context, key: String, value: Int) = p(c).edit().putInt("prev_$key", value).apply()
     fun prev(c: Context, key: String): Int? = p(c).takeIf { it.contains("prev_$key") }?.getInt("prev_$key", 0)
 
+    private fun b(c: Context, k: String, d: Boolean) = p(c).getBoolean(k, d)
+    private fun setB(c: Context, k: String, v: Boolean) = p(c).edit().putBoolean(k, v).apply()
+    fun nightSaver(c: Context) = b(c, "night", false); fun setNight(c: Context, v: Boolean) = setB(c, "night", v)
+    fun nightApplied(c: Context) = b(c, "night_applied", false); fun setNightApplied(c: Context, v: Boolean) = setB(c, "night_applied", v)
+    fun chargeAlert(c: Context) = b(c, "charge_alert", false); fun setChargeAlert(c: Context, v: Boolean) = setB(c, "charge_alert", v)
+    fun chargeNotified(c: Context) = b(c, "charge_notified", false); fun setChargeNotified(c: Context, v: Boolean) = setB(c, "charge_notified", v)
+    fun updateCheck(c: Context) = b(c, "update_check", true); fun setUpdateCheck(c: Context, v: Boolean) = setB(c, "update_check", v)
+    fun crashReports(c: Context) = b(c, "crash_reports", false); fun setCrashReports(c: Context, v: Boolean) = setB(c, "crash_reports", v)
+    fun lastUpdateCheck(c: Context) = p(c).getLong("last_update_check", 0L); fun setLastUpdateCheck(c: Context, t: Long) = p(c).edit().putLong("last_update_check", t).apply()
+
     fun clearAll(c: Context) = p(c).edit().clear().apply()
 }

@@ -59,3 +59,15 @@ fun fmtDuration(ms: Long): String {
     val m = (ms / 60_000).toInt()
     return if (m >= 60) stringResource(R.string.dur_h_m, m / 60, m % 60) else stringResource(R.string.dur_m, m)
 }
+
+@Composable
+fun ToggleRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Panel {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = CelluColors.Ice, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            androidx.compose.material3.Switch(checked = checked, onCheckedChange = onChange,
+                colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = CelluColors.Green, checkedThumbColor = CelluColors.Blue))
+        }
+        Body(body)
+    }
+}

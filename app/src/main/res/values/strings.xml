@@ -92,4 +92,12 @@
     <string name="accessibility_body">Last updated: December 2026\n\nWe aim for the Israeli standard IS 5568 and WCAG 2.2 level AA.\n\nWhat we did:\n• Text contrast is at least 4.5 to 1.\n• Touch targets are at least 48 dp.\n• The score has a text description for screen readers.\n• Text follows the system font size.\n• The app works right to left and in Hebrew and English.\n• Every action gives touch feedback.\n\nKnown gaps:\n• Cellu has not yet been audited by an accessibility specialist or tested with TalkBack on many phones.\n• The weekly bars on the Progress screen have no text alternative yet.\n\nIf you hit a barrier, write to us on the project page and we will answer as soon as we can.</string>
     <string name="licenses_title">Licenses</string>
     <string name="licenses_body">Cellu is built with these open source parts.\n\nAndroid Jetpack and Compose, WorkManager, Kotlin: Apache License 2.0.\nSentry Android SDK: MIT License.\nRubik font (The Rubik Project Authors) and Assistant font (The Assistant Project Authors): SIL Open Font License 1.1.\n\nFull license texts are on the project page.</string>
+
+    <string name="widget_desc">Battery score at a glance</string>
+    <string name="night_title">Night saver</string>
+    <string name="night_body">From 23:00 to 07:00 the screen turns off after 15 seconds. Your own setting is restored in the morning. Needs the change-settings permission.</string>
+    <string name="charge_title">Alert at 80%</string>
+    <string name="charge_body">Tells you when charging passes 80%. Checked every 15 minutes, so it can pass a little.</string>
+    <string name="notif_charge_title">Battery passed 80%</string>
+    <string name="notif_charge_body">You can unplug now to be kind to the battery.</string>
 </resources>
