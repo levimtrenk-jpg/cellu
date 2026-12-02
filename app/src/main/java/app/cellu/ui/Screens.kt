@@ -1,6 +1,7 @@
 package app.cellu.ui
 
-import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.draw.clip
