@@ -43,4 +43,9 @@ class ScoreEngineTest {
         val s = ScoreEngine.score(ScoreEngine.issues(worst))
         assertTrue(s in 0..100)
     }
+
+    @Test fun batterySaverIssueOnlyWhenLowAndOff() {
+        assertEquals(96, ScoreEngine.score(ScoreEngine.issues(clean.copy(lowNoSaver = true))))
+        assertEquals(100, ScoreEngine.score(ScoreEngine.issues(clean)))
+    }
 }

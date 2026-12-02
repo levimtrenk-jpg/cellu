@@ -16,6 +16,8 @@ data class Inputs(
     val location: Boolean,
     /** Apps with long foreground-service time; null when usage access is not granted. */
     val heavyApps: List<AppUsage>?,
+    /** Battery under 30 %, not charging and battery saver off. */
+    val lowNoSaver: Boolean = false,
 )
 
 /** Pure function: same inputs, same score. 100 minus capped penalties per group. */
@@ -40,8 +42,9 @@ object ScoreEngine {
             if (i.bluetooth) add(Issue(IssueId.BLUETOOTH, 3, FixKind.OPEN_BLUETOOTH))
             if (i.location) add(Issue(IssueId.LOCATION, 4, FixKind.OPEN_LOCATION))
         }, 15)
+        val saver = if (i.lowNoSaver) listOf(Issue(IssueId.BATTERY_SAVER, 4, FixKind.OPEN_SAVER)) else emptyList()
         val health = if (!i.healthOk) listOf(Issue(IssueId.HEALTH, 10, FixKind.NONE)) else emptyList()
-        return (apps + screen + heat + connections + health).sortedByDescending { it.penalty }
+        return (apps + screen + heat + connections + health + saver).sortedByDescending { it.penalty }
     }
 
     fun score(issues: List<Issue>): Int = (100 - issues.sumOf { it.penalty }).coerceIn(0, 100)

@@ -127,4 +127,12 @@
     <string name="plug_ac">Wall charger</string>
     <string name="plug_usb">USB</string>
     <string name="plug_wireless">Wireless</string>
+    <string name="issue_saver_title">Battery saver is off</string>
+    <string name="issue_saver_detail">Battery is under 30% and not charging. Turn on battery saver to stretch what is left.</string>
+    <string name="tips_title">Suggestions</string>
+    <string name="tip_refresh_title">Your screen supports %1$s Hz</string>
+    <string name="tip_refresh_body">A high refresh rate uses more power. Pick 60 Hz in display settings if you prefer longer battery life.</string>
+    <string name="tip_dark_title">Dark mode is off</string>
+    <string name="tip_dark_body">On an OLED screen a black pixel is switched off, so dark mode saves power. Not every screen is OLED.</string>
+    <string name="tip_hide">Hide this suggestion</string>
 </resources>

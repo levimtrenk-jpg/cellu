@@ -246,6 +246,7 @@ private fun Tile(label: String, value: String, modifier: Modifier) {
     IssueId.HEAT -> stringResource(R.string.issue_heat_title)
     IssueId.BACKGROUND_APP -> stringResource(R.string.issue_bg_title, i.param ?: "")
     IssueId.HEALTH -> stringResource(R.string.issue_health_title)
+    IssueId.BATTERY_SAVER -> stringResource(R.string.issue_saver_title)
 }
 
 @Composable private fun issueDetail(i: Issue) = when (i.id) {
@@ -257,6 +258,7 @@ private fun Tile(label: String, value: String, modifier: Modifier) {
     IssueId.HEAT -> stringResource(R.string.issue_heat_detail, i.param ?: "")
     IssueId.BACKGROUND_APP -> stringResource(R.string.issue_bg_detail, fmtDuration(i.durationMs))
     IssueId.HEALTH -> stringResource(R.string.issue_health_detail)
+    IssueId.BATTERY_SAVER -> stringResource(R.string.issue_saver_detail)
 }
 
 @Composable private fun fmtSeconds(ms: Long): String {
@@ -312,6 +314,17 @@ fun FixesScreen(onChanged: () -> Unit) {
                         if (ok) Haptics.confirm(view) else Haptics.reject(view)
                         onChanged()
                     }
+                }
+            }
+        }
+        if (r != null && r.tips.isNotEmpty()) {
+            Text(stringResource(R.string.tips_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+            r.tips.forEach { t ->
+                Panel {
+                    Text(stringResource(if (t.tip == app.cellu.data.Tip.REFRESH_RATE) R.string.tip_refresh_title else R.string.tip_dark_title, t.param ?: ""), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+                    Body(stringResource(if (t.tip == app.cellu.data.Tip.REFRESH_RATE) R.string.tip_refresh_body else R.string.tip_dark_body))
+                    PrimaryButton(stringResource(R.string.open_settings)) { Haptics.click(view); Fixes.openDisplay(ctx) }
+                    SecondaryButton(stringResource(R.string.tip_hide)) { Haptics.click(view); Store.hideTip(ctx, if (t.tip == app.cellu.data.Tip.REFRESH_RATE) "refresh" else "dark"); onChanged() }
                 }
             }
         }

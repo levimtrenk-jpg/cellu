@@ -127,4 +127,12 @@
     <string name="plug_ac">מטען קיר</string>
     <string name="plug_usb">USB</string>
     <string name="plug_wireless">אלחוטי</string>
+    <string name="issue_saver_title">חיסכון בסוללה כבוי</string>
+    <string name="issue_saver_detail">הסוללה מתחת ל-30% ולא בטעינה. הפעל חיסכון בסוללה כדי להאריך את מה שנשאר.</string>
+    <string name="tips_title">המלצות</string>
+    <string name="tip_refresh_title">המסך שלך תומך ב-%1$s Hz</string>
+    <string name="tip_refresh_body">רענון גבוה צורך יותר חשמל. אפשר לבחור 60Hz בהגדרות התצוגה אם חשובה לך סוללה.</string>
+    <string name="tip_dark_title">מצב כהה כבוי</string>
+    <string name="tip_dark_body">במסך OLED פיקסל שחור כבוי, ולכן מצב כהה חוסך חשמל. לא כל מסך הוא OLED.</string>
+    <string name="tip_hide">להסתיר המלצה זו</string>
 </resources>

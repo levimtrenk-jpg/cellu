@@ -36,8 +36,11 @@ object Fixes {
         FixKind.OPEN_BLUETOOTH -> launch(ctx, Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
         FixKind.OPEN_LOCATION -> launch(ctx, Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
         FixKind.OPEN_APP -> { Store.setPending(ctx, issue.pkg); launch(ctx, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${issue.pkg}"))) }
+        FixKind.OPEN_SAVER -> launch(ctx, Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
         FixKind.NONE -> false
     }
+
+    fun openDisplay(ctx: Context) = launch(ctx, Intent(Settings.ACTION_DISPLAY_SETTINGS))
 
     fun undo(ctx: Context, kind: FixKind) {
         if (!canWrite(ctx)) return

@@ -25,3 +25,9 @@ Background-app steps in the Fixes card; ring closes to full circle + pulse + dot
 - Home: new Details card (app screen time 24h, power source when charging, voltage, estimated capacity, charge cycles on Android 14+). Items shown only when the device reports them.
 - Deliberately not added: remaining battery time while discharging (no reliable Android API).
 - Verified by CI compile only, not on a device.
+
+## v0.3.5 (2 Dec 2026)
+- New issue BATTERY_SAVER (+4): battery under 30%, not charging, saver off. Fix opens the saver settings (Android won't let apps enable it).
+- New Suggestions section in Fixes (no score impact): refresh rate (screen supports 90Hz+) and dark mode off. Each opens display settings and can be hidden (Store tip_* flags).
+- Auto-sync card was deliberately dropped (user's call).
+- CI compile and unit tests only; not verified on a device.
