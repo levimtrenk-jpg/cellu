@@ -135,4 +135,19 @@
     <string name="tip_dark_title">Dark mode is off</string>
     <string name="tip_dark_body">On an OLED screen a black pixel is switched off, so dark mode saves power. Not every screen is OLED.</string>
     <string name="tip_hide">Hide this suggestion</string>
+    <string name="drain_today">Today</string>
+    <string name="drain_empty">The graph fills in during the day, from a reading about every 15 minutes.</string>
+    <string name="drain_today_sum">Down %1$d%% over %2$s hours unplugged</string>
+    <string name="drain_night">Overnight: down %1$d%% in %2$s hours</string>
+    <string name="ba_title">Before and after fixes</string>
+    <string name="ba_nofix">Shows up after your first fix, once there are 3 days before and 3 days after.</string>
+    <string name="ba_wait">Measuring. This needs 3 days before your first fix and 3 days after.</string>
+    <string name="ba_before">Before</string>
+    <string name="ba_after">After</string>
+    <string name="ba_unit">Percent per hour while unplugged, on average.</string>
+    <string name="ba_note">Your use changes from day to day, so this is a trend, not proof.</string>
+    <string name="heat_title">Heat alert</string>
+    <string name="heat_body">Alerts when the phone goes above 42°. Checked about every 15 minutes, so it can come late.</string>
+    <string name="notif_heat_title">Your phone is hot</string>
+    <string name="notif_heat_body">%1$s° right now. Take it out of the sun or the case, and pause games or navigation for a while.</string>
 </resources>

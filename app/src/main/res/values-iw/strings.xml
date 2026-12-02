@@ -135,4 +135,19 @@
     <string name="tip_dark_title">מצב כהה כבוי</string>
     <string name="tip_dark_body">במסך OLED פיקסל שחור כבוי, ולכן מצב כהה חוסך חשמל. לא כל מסך הוא OLED.</string>
     <string name="tip_hide">להסתיר המלצה זו</string>
+    <string name="drain_today">היום</string>
+    <string name="drain_empty">הגרף מתמלא במהלך היום, ממדידה בערך כל 15 דקות.</string>
+    <string name="drain_today_sum">ירדו %1$d%% ב-%2$s שעות בלי חשמל</string>
+    <string name="drain_night">הלילה ירדו %1$d%% ב-%2$s שעות</string>
+    <string name="ba_title">לפני ואחרי התיקונים</string>
+    <string name="ba_nofix">יופיע אחרי התיקון הראשון, כשיהיו 3 ימים לפני ו-3 ימים אחרי.</string>
+    <string name="ba_wait">מודד. צריך 3 ימים לפני התיקון הראשון ו-3 ימים אחריו.</string>
+    <string name="ba_before">לפני</string>
+    <string name="ba_after">אחרי</string>
+    <string name="ba_unit">אחוזים לשעה בלי חשמל, בממוצע.</string>
+    <string name="ba_note">השימוש שלך משתנה מיום ליום, אז זו מגמה ולא הוכחה.</string>
+    <string name="heat_title">התראת חום</string>
+    <string name="heat_body">מתריע כשהטלפון מעל 42°. נבדק בערך כל 15 דקות, אז זה יכול להגיע באיחור.</string>
+    <string name="notif_heat_title">הטלפון חם</string>
+    <string name="notif_heat_body">%1$s° עכשיו. הוצא אותו מהשמש או מהכיסוי, ועצור משחקים או ניווט לזמן מה.</string>
 </resources>

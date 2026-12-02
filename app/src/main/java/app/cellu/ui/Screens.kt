@@ -16,6 +16,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -74,6 +76,7 @@ fun CelluApp() {
         val r = withContext(Dispatchers.Default) { Scan.run(ctx) }
         ScanStore.update(ctx, r)
     }
+    LaunchedEffect(Unit) { Tick.sync(ctx) }
     LaunchedEffect(Unit) { if (Store.guardEnabled(ctx) && Guard.notificationsAllowed(ctx)) Guard.schedule(ctx) }
     BackHandler(enabled = doc != 0) { doc = 0 }
     BackHandler(enabled = doc == 0 && tab != 0) { tab = 0 }
@@ -84,7 +87,7 @@ fun CelluApp() {
         Box(Modifier.weight(1f)) {
             if (doc != 0) DocScreen(doc) { doc = 0 }
             else when (tab) {
-                0 -> HomeScreen(tick, onFix = { Haptics.tick(view); tab = 1 })
+                0 -> HomeScreen(tick, onFix = { Haptics.tick(view); tab = 1 }, onRefresh = rescan)
                 1 -> FixesScreen(onChanged = rescan)
                 2 -> ProgressScreen()
                 else -> SettingsScreen(tick = tick, onOpenDoc = { doc = it }, onDeleted = { ScanStore.reset(); rescan() })
@@ -124,7 +127,8 @@ private fun NavBar(selected: Int, onSelect: (Int) -> Unit) {
 private fun scoreLabel(score: Int) = stringResource(when { score >= 80 -> R.string.score_good; score >= 55 -> R.string.score_ok; else -> R.string.score_bad })
 
 @Composable
-fun HomeScreen(tick: Int, onFix: () -> Unit) {
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+fun HomeScreen(tick: Int, onFix: () -> Unit, onRefresh: () -> Unit) {
     val ctx = LocalContext.current
     val r = ScanStore.result
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
@@ -133,14 +137,19 @@ fun HomeScreen(tick: Int, onFix: () -> Unit) {
     val notifOk = remember(tick) { Guard.notificationsAllowed(ctx) }
     var why by remember { mutableStateOf(false) }
     val view = LocalView.current
+    var refreshing by remember { mutableStateOf(false) }
+    LaunchedEffect(r) { refreshing = false }
     Column(Modifier.fillMaxSize()) {
-    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = refreshing, onRefresh = { Haptics.tick(view); refreshing = true; onRefresh() }, modifier = Modifier.weight(1f)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Cellu", color = CelluColors.Ice, fontSize = 24.sp, fontFamily = Rubik, fontWeight = FontWeight.Bold)
         Panel(Modifier.padding(vertical = 4.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (r == null) {
-                    ScoreRing(0f, "…")
-                    Body(stringResource(R.string.scanning))
+                    val scanning = stringResource(R.string.scanning)
+                    Skeleton(Modifier.size(150.dp).semantics { contentDescription = scanning }, 75.dp)
+                    Skeleton(Modifier.width(120.dp).height(18.dp))
+                    Skeleton(Modifier.width(170.dp).height(14.dp))
                 } else {
                     val calm = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
                     val shown by androidx.compose.animation.core.animateIntAsState(r.score, androidx.compose.animation.core.tween(if (calm) 0 else 900), label = "score")
@@ -209,6 +218,7 @@ fun HomeScreen(tick: Int, onFix: () -> Unit) {
             }
         }
     }
+    }
     if (r != null) {
         val n = r.issues.size
         Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
@@ -219,6 +229,17 @@ fun HomeScreen(tick: Int, onFix: () -> Unit) {
         }
     }
     }
+}
+
+@Composable
+private fun Skeleton(modifier: Modifier, radius: androidx.compose.ui.unit.Dp = 10.dp) {
+    val ctx = LocalContext.current
+    val calm = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    val x = if (calm) 0f else androidx.compose.animation.core.rememberInfiniteTransition(label = "sk").animateFloat(
+        0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1400, easing = androidx.compose.animation.core.LinearEasing)), label = "skx").value
+    Box(modifier.clip(RoundedCornerShape(radius)).background(Brush.linearGradient(
+        listOf(CelluColors.Surface, CelluColors.RaisedTop, CelluColors.Surface),
+        start = androidx.compose.ui.geometry.Offset(-600f + 1200f * x, 0f), end = androidx.compose.ui.geometry.Offset(1200f * x, 0f))))
 }
 
 @Composable
@@ -373,6 +394,7 @@ fun ProgressScreen() {
     val scores = week.mapNotNull { it?.score }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Heading(stringResource(R.string.progress_title))
+        DrainCards(r)
         Panel {
             Text(stringResource(R.string.streak_title), color = CelluColors.Muted, fontSize = 13.sp)
             Text(stringResource(R.string.streak_days, streak), color = CelluColors.Ice, fontSize = 32.sp, fontFamily = Rubik, fontWeight = FontWeight.Bold)
@@ -453,6 +475,11 @@ fun SettingsScreen(tick: Int, onOpenDoc: (Int) -> Unit, onDeleted: () -> Unit) {
             Haptics.tick(view); charge = on; Store.setChargeAlert(ctx, on); Tick.sync(ctx)
             if (on && Build.VERSION.SDK_INT >= 33 && !Guard.notificationsAllowed(ctx)) notifAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
+        var heat by remember { mutableStateOf(Store.heatAlert(ctx)) }
+        ToggleRow(stringResource(R.string.heat_title), stringResource(R.string.heat_body), heat) { on ->
+            Haptics.tick(view); heat = on; Store.setHeatAlert(ctx, on)
+            if (on && Build.VERSION.SDK_INT >= 33 && !Guard.notificationsAllowed(ctx)) notifAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
         listOf(1 to R.string.privacy_policy_title, 2 to R.string.accessibility_title, 3 to R.string.licenses_title).forEach { (id, label) ->
             Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(CelluColors.Surface, RoundedCornerShape(16.dp)).clickable { Haptics.click(view); onOpenDoc(id) }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(label), color = CelluColors.Ice, fontSize = 16.sp)
@@ -480,5 +507,54 @@ fun DocScreen(id: Int, onBack: () -> Unit) {
             Heading(stringResource(title))
         }
         Text(stringResource(body), color = CelluColors.Ice, fontSize = 15.sp, lineHeight = 23.sp)
+    }
+}
+
+@Composable
+private fun DrainCards(r: app.cellu.data.ScanResult?) {
+    val ctx = LocalContext.current
+    val samples = remember(r) { Store.log(ctx) }
+    val now = System.currentTimeMillis()
+    val dayStart = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    val today = samples.filter { it.time >= dayStart }
+    Panel {
+        Text(stringResource(R.string.drain_today), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+        if (today.size < 2) Body(stringResource(R.string.drain_empty))
+        else {
+            val d = app.cellu.data.Drain.discharge(today, dayStart, now)
+            Body(stringResource(R.string.drain_today_sum, d.percent, "%.1f".format(d.hours)))
+            val line = CelluColors.Green
+            val grid = CelluColors.Track
+            androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(110.dp).sunk(12.dp).padding(8.dp)
+                .semantics { contentDescription = "" }) {
+                val w = size.width; val h = size.height
+                for (g in 1..3) drawLine(grid, androidx.compose.ui.geometry.Offset(0f, h * g / 4), androidx.compose.ui.geometry.Offset(w, h * g / 4), 1f)
+                val pts = today.map { androidx.compose.ui.geometry.Offset(((it.time - dayStart).toFloat() / app.cellu.data.Drain.DAY) * w, h - it.level / 100f * h) }
+                for (k in 1 until pts.size) {
+                    if (today[k].time - today[k - 1].time > 2 * app.cellu.data.Drain.HOUR) continue
+                    drawLine(line, pts[k - 1], pts[k], 5f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf("00", "06", "12", "18", "24").forEach { Text(it, color = CelluColors.Muted, fontSize = 11.sp) }
+            }
+        }
+        val nightEnd = dayStart + 7 * app.cellu.data.Drain.HOUR
+        val night = app.cellu.data.Drain.discharge(samples, dayStart - app.cellu.data.Drain.HOUR, nightEnd)
+        if (now > nightEnd && night.hours >= 3) Body(stringResource(R.string.drain_night, night.percent, "%.0f".format(night.hours)), muted = false)
+    }
+    Panel {
+        Text(stringResource(R.string.ba_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+        val fixAt = Store.firstFixAt(ctx)
+        val ba = app.cellu.data.Drain.beforeAfter(samples, fixAt, now)
+        if (ba == null) Body(stringResource(if (fixAt == null) R.string.ba_nofix else R.string.ba_wait))
+        else {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Tile(stringResource(R.string.ba_before), "%.1f".format(ba.first.perHour), Modifier.weight(1f))
+                Tile(stringResource(R.string.ba_after), "%.1f".format(ba.second.perHour), Modifier.weight(1f))
+            }
+            Body(stringResource(R.string.ba_unit))
+            Body(stringResource(R.string.ba_note))
+        }
     }
 }

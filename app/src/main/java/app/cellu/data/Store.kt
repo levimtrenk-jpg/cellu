@@ -77,5 +77,18 @@ object Store {
     fun lang(c: Context) = p(c).getString("lang", "system") ?: "system"
     fun setLang(c: Context, v: String) = p(c).edit().putString("lang", v).apply()
 
+    fun log(c: Context): List<Sample> = Drain.decode(p(c).getString("log", null))
+    /** Keeps 14 days; ignores a sample less than 5 minutes after the previous one. */
+    fun appendLog(c: Context, s: Sample) {
+        val list = log(c)
+        if (list.isNotEmpty() && s.time - list.last().time < 5 * 60_000L) return
+        val kept = (list + s).filter { s.time - it.time <= 14 * Drain.DAY }
+        p(c).edit().putString("log", Drain.encode(kept)).apply()
+    }
+    fun firstFixAt(c: Context): Long? = p(c).getLong("first_fix", 0L).takeIf { it > 0 }
+    fun markFirstFix(c: Context, t: Long) { if (firstFixAt(c) == null) p(c).edit().putLong("first_fix", t).apply() }
+    fun heatAlert(c: Context) = b(c, "heat_alert", true); fun setHeatAlert(c: Context, v: Boolean) = setB(c, "heat_alert", v)
+    fun heatNotified(c: Context) = b(c, "heat_notified", false); fun setHeatNotified(c: Context, v: Boolean) = setB(c, "heat_notified", v)
+
     fun clearAll(c: Context) = p(c).edit().clear().apply()
 }

@@ -20,12 +20,9 @@ object Tick {
     const val NIGHT_TIMEOUT_MS = 15_000
     private const val K_NIGHT_PREV = "night_timeout"
 
-    /** The 15-minute worker exists only while a feature that needs it is on. */
+    /** The 15-minute worker records the battery level for the drain report, so it always runs. It reads one number: no screen, no network. */
     fun sync(ctx: Context) {
-        val wm = WorkManager.getInstance(ctx)
-        if (Store.nightSaver(ctx) || Store.chargeAlert(ctx))
-            wm.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<TickWorker>(15, TimeUnit.MINUTES).build())
-        else wm.cancelUniqueWork(WORK)
+        WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<TickWorker>(15, TimeUnit.MINUTES).build())
     }
 
     fun isNight(t: LocalTime = LocalTime.now()) = t.hour >= 23 || t.hour < 7
@@ -57,6 +54,14 @@ class TickWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
                     Store.setChargeNotified(ctx, true)
                 }
             } else if (!b.charging) Store.setChargeNotified(ctx, false)
+        }
+        Store.appendLog(ctx, app.cellu.data.Sample(System.currentTimeMillis(), b.levelPercent, b.charging))
+        if (Store.heatAlert(ctx)) {
+            if (b.temperatureC >= 42f && !Store.heatNotified(ctx)) {
+                val l = app.cellu.data.Lang.wrap(ctx)
+                Guard.notify(ctx, 4, l.getString(R.string.notif_heat_title), l.getString(R.string.notif_heat_body, "%.0f".format(b.temperatureC)))
+                Store.setHeatNotified(ctx, true)
+            } else if (b.temperatureC < 38f) Store.setHeatNotified(ctx, false)
         }
         if (Store.nightSaver(ctx)) Tick.nightTick(ctx)
         runCatching { CelluWidget.refresh(ctx) }

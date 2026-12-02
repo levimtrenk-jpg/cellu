@@ -20,6 +20,8 @@ object ScanStore {
         val nowKeys = r.issues.map { it.key }.toSet()
         previous.filter { it.key !in nowKeys && fixed.none { f -> f.key == it.key } }.forEach { fixed.add(0, it) }
         fixed.removeAll { it.key in nowKeys }
+        if (fixed.isNotEmpty()) Store.markFirstFix(ctx, System.currentTimeMillis())
+        Store.appendLog(ctx, app.cellu.data.Sample(System.currentTimeMillis(), r.battery.levelPercent, r.battery.charging))
         previous = r.issues
         result = r
         Store.recordScan(ctx, Store.today(), r.score, r.capacityMah)
