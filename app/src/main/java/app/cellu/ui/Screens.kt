@@ -16,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.*
@@ -235,8 +236,10 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onRefresh: () -> Unit) {
 private fun Skeleton(modifier: Modifier, radius: androidx.compose.ui.unit.Dp = 10.dp) {
     val ctx = LocalContext.current
     val calm = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
-    val x = if (calm) 0f else androidx.compose.animation.core.rememberInfiniteTransition(label = "sk").animateFloat(
-        0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1400, easing = androidx.compose.animation.core.LinearEasing)), label = "skx").value
+    val anim by androidx.compose.animation.core.rememberInfiniteTransition(label = "sk").animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween<Float>(1400, easing = androidx.compose.animation.core.LinearEasing)), label = "skx")
+    val x = if (calm) 0f else anim
     Box(modifier.clip(RoundedCornerShape(radius)).background(Brush.linearGradient(
         listOf(CelluColors.Surface, CelluColors.RaisedTop, CelluColors.Surface),
         start = androidx.compose.ui.geometry.Offset(-600f + 1200f * x, 0f), end = androidx.compose.ui.geometry.Offset(1200f * x, 0f))))
