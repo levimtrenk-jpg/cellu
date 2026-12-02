@@ -9,6 +9,8 @@ Public repo: yes (made public 2 Dec). Pages: not enabled yet (needs browser, Set
 ## v0.3.0
 OLED pure-black option, "why this score" breakdown, vendor battery hints (Xiaomi/Samsung/Oppo/Huawei), undo all, animated score (respects animator scale 0).
 Next ideas: before/after drain proof (needs data model), Sentry opt-in, Pages, skeleton states, font-scale/small-screen checks.
+## v0.3.1 to 0.3.3
+Background-app steps in the Fixes card; ring closes to full circle + pulse + dots at 100; background-app issue clears on return only when the app is restricted or force-stopped (AppOps run_any_in_background / FLAG_STOPPED; "Optimized" is not detectable); REMOVED the battery-optimization exemption request, permission and vendor hints (the app must not bypass what it teaches). Guard is WorkManager under normal Doze, so checks can be delayed.
 ## Not done
 - Sentry opt-in (SDK not added; privacy text says off by default)
 - Release signing key: needs KEYSTORE_B64 + KEYSTORE_PASSWORD secrets (Levi pastes)
