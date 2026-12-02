@@ -29,7 +29,7 @@ class CelluWidget : AppWidgetProvider() {
             val r = runCatching { Scan.run(ctx) }.getOrNull()
             val rv = RemoteViews(ctx.packageName, R.layout.widget_cellu)
             rv.setTextViewText(R.id.w_score, r?.score?.toString() ?: "–")
-            rv.setTextViewText(R.id.w_label, if (r != null) ctx.getString(scoreLabelRes(r.score)) else ctx.getString(R.string.scanning))
+            rv.setTextViewText(R.id.w_label, if (r != null) app.cellu.data.Lang.wrap(ctx).getString(scoreLabelRes(r.score)) else app.cellu.data.Lang.wrap(ctx).getString(R.string.scanning))
             rv.setTextViewText(R.id.w_battery, "${r?.battery?.levelPercent ?: BatteryReader.read(ctx).levelPercent}%")
             val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             rv.setOnClickPendingIntent(R.id.w_root, open)

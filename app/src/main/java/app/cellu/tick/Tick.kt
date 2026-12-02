@@ -53,7 +53,7 @@ class TickWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
         if (Store.chargeAlert(ctx)) {
             if (b.charging && b.levelPercent >= 80) {
                 if (!Store.chargeNotified(ctx)) {
-                    Guard.notify(ctx, 3, ctx.getString(R.string.notif_charge_title), ctx.getString(R.string.notif_charge_body))
+                    Guard.notify(ctx, 3, app.cellu.data.Lang.wrap(ctx).getString(R.string.notif_charge_title), app.cellu.data.Lang.wrap(ctx).getString(R.string.notif_charge_body))
                     Store.setChargeNotified(ctx, true)
                 }
             } else if (!b.charging) Store.setChargeNotified(ctx, false)

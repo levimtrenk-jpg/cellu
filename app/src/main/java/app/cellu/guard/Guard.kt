@@ -37,7 +37,7 @@ object Guard {
     fun notify(ctx: Context, id: Int, title: String, body: String) {
         if (!notificationsAllowed(ctx)) return
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, ctx.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, app.cellu.data.Lang.wrap(ctx).getString(R.string.notif_channel), NotificationManager.IMPORTANCE_DEFAULT))
         nm.notify(id, NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title).setContentText(body).setAutoCancel(true).build())
     }
@@ -50,7 +50,7 @@ class GuardWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
         val b = BatteryReader.read(ctx)
         val now = System.currentTimeMillis()
         if (b.temperatureC >= 42f && Store.cooldownOk(ctx, "heat", now)) {
-            Guard.notify(ctx, 1, ctx.getString(R.string.notif_heat_title), ctx.getString(R.string.notif_heat_body, "%.1f".format(b.temperatureC)))
+            Guard.notify(ctx, 1, app.cellu.data.Lang.wrap(ctx).getString(R.string.notif_heat_title), app.cellu.data.Lang.wrap(ctx).getString(R.string.notif_heat_body, "%.1f".format(b.temperatureC)))
             Store.markCooldown(ctx, "heat", now)
         }
         val last = Store.lastSample(ctx)
@@ -58,7 +58,7 @@ class GuardWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
             val hours = (now - last.time) / 3_600_000f
             val drop = last.level - b.levelPercent
             if (hours in 0.75f..3f && drop / hours >= 12f && Store.cooldownOk(ctx, "drain", now)) {
-                Guard.notify(ctx, 2, ctx.getString(R.string.notif_drain_title), ctx.getString(R.string.notif_drain_body, (drop / hours).roundToInt()))
+                Guard.notify(ctx, 2, app.cellu.data.Lang.wrap(ctx).getString(R.string.notif_drain_title), app.cellu.data.Lang.wrap(ctx).getString(R.string.notif_drain_body, (drop / hours).roundToInt()))
                 Store.markCooldown(ctx, "drain", now)
             }
         }

@@ -8,6 +8,8 @@ import app.cellu.ui.CelluTheme
 import app.cellu.ui.CelluApp
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(app.cellu.data.Lang.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

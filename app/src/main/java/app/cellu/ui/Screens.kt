@@ -1,5 +1,7 @@
 package app.cellu.ui
 
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.draw.clip
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -341,6 +343,21 @@ fun SettingsScreen(tick: Int, onBack: () -> Unit, onOpenDoc: (Int) -> Unit, onDe
                 }, colors = SwitchDefaults.colors(checkedTrackColor = CelluColors.Green, checkedThumbColor = CelluColors.Blue))
             }
             Body(stringResource(R.string.guard_body))
+        }
+        Panel {
+            Text(stringResource(R.string.lang_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+            Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("system" to R.string.lang_auto, "he" to R.string.lang_he, "en" to R.string.lang_en).forEach { (code, label) ->
+                    val on = Store.lang(ctx) == code
+                    Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
+                        .background(if (on) CelluColors.Green else CelluColors.Surface)
+                        .selectable(selected = on, role = Role.RadioButton) {
+                            if (!on) { Haptics.click(view); Store.setLang(ctx, code); (ctx as? android.app.Activity)?.recreate() }
+                        }, contentAlignment = Alignment.Center) {
+                        Text(stringResource(label), color = if (on) CelluColors.Blue else CelluColors.Ice, fontSize = 14.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
         }
         UpdatePanel()
         var night by remember { mutableStateOf(Store.nightSaver(ctx)) }

@@ -67,5 +67,8 @@ object Store {
     fun crashReports(c: Context) = b(c, "crash_reports", false); fun setCrashReports(c: Context, v: Boolean) = setB(c, "crash_reports", v)
     fun lastUpdateCheck(c: Context) = p(c).getLong("last_update_check", 0L); fun setLastUpdateCheck(c: Context, t: Long) = p(c).edit().putLong("last_update_check", t).apply()
 
+    fun lang(c: Context) = p(c).getString("lang", "system") ?: "system"
+    fun setLang(c: Context, v: String) = p(c).edit().putString("lang", v).apply()
+
     fun clearAll(c: Context) = p(c).edit().clear().apply()
 }
