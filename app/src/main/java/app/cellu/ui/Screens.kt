@@ -59,7 +59,8 @@ import kotlinx.coroutines.withContext
 fun CelluApp() {
     val ctx = LocalContext.current
     val view = LocalView.current
-    var tab by remember { mutableIntStateOf(0) }
+    val startTab = (LocalContext.current as? android.app.Activity)?.intent?.getIntExtra("tab", 0) ?: 0
+    var tab by remember { mutableIntStateOf(startTab) }
     var doc by remember { mutableIntStateOf(0) }
     var splash by rememberSaveable { mutableStateOf(true) }
     var tick by remember { mutableIntStateOf(-1) }
@@ -181,6 +182,24 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onRefresh: () -> Unit) {
             }
             Text(if (est != null) stringResource(est.first, est.second) else stringResource(R.string.est_learning), color = if (est != null) CelluColors.Ice else CelluColors.Muted,
                 fontSize = if (est != null) 20.sp else 14.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            val suspects by produceState(emptyList<app.cellu.data.AppUsage>(), r) {
+                value = if (r.usageAccess) withContext(Dispatchers.Default) {
+                    val midnight = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    runCatching { app.cellu.usage.UsageScanner.scan(ctx, windowMs = System.currentTimeMillis() - midnight).filter { it.foregroundMs + it.serviceMs >= 10 * 60_000L }.take(3) }.getOrDefault(emptyList())
+                } else emptyList()
+            }
+            if (suspects.isNotEmpty()) Panel {
+                Text(stringResource(R.string.sus_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+                suspects.forEach { a ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(a.label, color = CelluColors.Ice, fontSize = 14.sp)
+                            Text(stringResource(R.string.sus_time, app.cellu.data.Estimate.hm(a.foregroundMs + a.serviceMs)), color = CelluColors.Muted, fontSize = 12.sp)
+                        }
+                        SecondaryButton(stringResource(R.string.bg_limit)) { Haptics.click(view); ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${a.pkg}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }
+                }
+            }
             if (r.battery.levelPercent <= 15 && !r.battery.charging) Panel {
                 Text(stringResource(R.string.sos_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
                 Body(stringResource(R.string.sos_body))
@@ -510,6 +529,12 @@ fun SettingsScreen(tick: Int, onOpenDoc: (Int) -> Unit, onDeleted: () -> Unit) {
         ToggleRow(stringResource(R.string.heat_title), stringResource(R.string.heat_body), heat) { on ->
             Haptics.tick(view); heat = on; Store.setHeatAlert(ctx, on)
             if (on && Build.VERSION.SDK_INT >= 33 && !Guard.notificationsAllowed(ctx)) notifAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+        var auto by remember { mutableStateOf(Store.autoSaver(ctx)) }
+        ToggleRow(stringResource(R.string.auto_title), stringResource(R.string.auto_body), auto) { on ->
+            Haptics.tick(view)
+            if (on && !Fixes.canWrite(ctx)) Fixes.openWriteSettings(ctx)
+            else { auto = on; Store.setAutoSaver(ctx, on); if (!on) Tick.restoreAuto(ctx) }
         }
         var bar by remember { mutableStateOf(Store.statusBar(ctx)) }
         ToggleRow(stringResource(R.string.bar_title), stringResource(R.string.bar_body), bar) { on ->

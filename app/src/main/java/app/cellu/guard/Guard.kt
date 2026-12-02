@@ -39,7 +39,9 @@ object Guard {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(NotificationChannel(CHANNEL, app.cellu.data.Lang.wrap(ctx).getString(R.string.notif_channel), NotificationManager.IMPORTANCE_DEFAULT))
         nm.notify(id, NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title).setContentText(body).setAutoCancel(true).build())
+            .setContentTitle(title).setContentText(body).setAutoCancel(true)
+            .setContentIntent(android.app.PendingIntent.getActivity(ctx, id, android.content.Intent(ctx, app.cellu.MainActivity::class.java).putExtra("tab", if (id == 8) 1 else 0), android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT))
+            .build())
     }
 }
 
@@ -60,6 +62,15 @@ class GuardWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
             }
         }
         Store.setLastSample(ctx, Sample(now, b.levelPercent, b.charging))
+        // Score check rides on this existing hourly wake-up: no extra wake-ups, only a few reads of settings and usage stats.
+        runCatching {
+            val r = app.cellu.data.Scan.run(ctx)
+            if (r.score < 80 && !Store.scoreNotified(ctx)) {
+                val l = app.cellu.data.Lang.wrap(ctx)
+                Guard.notify(ctx, 8, l.getString(R.string.notif_score_title, r.score), l.getString(R.string.notif_score_body, r.issues.size))
+                Store.setScoreNotified(ctx, true)
+            } else if (r.score >= 85) Store.setScoreNotified(ctx, false)
+        }
         return Result.success()
     }
 }

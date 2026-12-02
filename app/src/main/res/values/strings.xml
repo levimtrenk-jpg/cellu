@@ -172,4 +172,12 @@
     <string name="unit_min">m</string>
     <string name="unit_hour">h</string>
     <string name="bar_legend">Icon: "6h" = about 6 hours left, "40m" = 40 minutes. While charging it is the time to full. A % sign means still measuring.</string>
+    <string name="notif_score_title">Score dropped to %1$d</string>
+    <string name="notif_score_body">%1$d things are wasting battery. Tap to see and fix them.</string>
+    <string name="auto_title">Auto saver at 20%</string>
+    <string name="auto_body">At 20% or below, Cellu lowers brightness by itself. Your brightness comes back when you plug in.</string>
+    <string name="notif_bed_title">Charge tonight</string>
+    <string name="notif_bed_body">%1$d%% left. Plug in before bed so tomorrow starts full.</string>
+    <string name="sus_title">Used the most today</string>
+    <string name="sus_time">%1$s today, screen and background</string>
 </resources>

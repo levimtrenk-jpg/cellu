@@ -95,5 +95,10 @@ object Store {
     fun slowNotified(c: Context) = b(c, "slow_notified", false); fun setSlowNotified(c: Context, v: Boolean) = setB(c, "slow_notified", v)
     fun morningDay(c: Context) = p(c).getLong("morning_day", 0L); fun setMorningDay(c: Context, d: Long) = p(c).edit().putLong("morning_day", d).apply()
 
+    fun scoreNotified(c: Context) = b(c, "score_notified", false); fun setScoreNotified(c: Context, v: Boolean) = setB(c, "score_notified", v)
+    fun autoSaver(c: Context) = b(c, "auto_saver", false); fun setAutoSaver(c: Context, v: Boolean) = setB(c, "auto_saver", v)
+    fun autoApplied(c: Context) = b(c, "auto_applied", false); fun setAutoApplied(c: Context, v: Boolean) = setB(c, "auto_applied", v)
+    fun bedDay(c: Context) = p(c).getLong("bed_day", 0L); fun setBedDay(c: Context, d: Long) = p(c).edit().putLong("bed_day", d).apply()
+
     fun clearAll(c: Context) = p(c).edit().clear().apply()
 }

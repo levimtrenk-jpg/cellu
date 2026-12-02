@@ -34,6 +34,32 @@ object Tick {
         WorkManager.getInstance(ctx).enqueueUniqueWork("cellu-charge", androidx.work.ExistingWorkPolicy.KEEP, req)
     }
 
+    private const val K_AUTO_MODE = "auto_bright_mode"
+    private const val K_AUTO_VAL = "auto_bright_val"
+
+    /** Auto saver: at 20% or below (unplugged) brightness drops to manual 25%; the user's own setting returns once the charger is plugged in. */
+    fun autoTick(ctx: Context, level: Int, charging: Boolean) {
+        if (!Settings.System.canWrite(ctx)) return
+        val cr = ctx.contentResolver
+        val applied = Store.autoApplied(ctx)
+        if (!charging && level <= 20 && !applied) {
+            Store.savePrev(ctx, K_AUTO_MODE, Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, 0))
+            val cur = Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS, 128)
+            Store.savePrev(ctx, K_AUTO_VAL, cur)
+            Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+            Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, minOf(cur, 64))
+            Store.setAutoApplied(ctx, true)
+        } else if ((charging || level > 25) && applied) restoreAuto(ctx)
+    }
+
+    fun restoreAuto(ctx: Context) {
+        if (!Store.autoApplied(ctx) || !Settings.System.canWrite(ctx)) return
+        val cr = ctx.contentResolver
+        Store.prev(ctx, K_AUTO_VAL)?.let { Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, it) }
+        Store.prev(ctx, K_AUTO_MODE)?.let { Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE, it) }
+        Store.setAutoApplied(ctx, false)
+    }
+
     fun isNight(t: LocalTime = LocalTime.now()) = t.hour >= 23 || t.hour < 7
 
     /** Night saver: 23:00 to 07:00 a short screen timeout, restored in the morning. */
@@ -83,6 +109,14 @@ class TickWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
             } else if (!b.charging) Store.setSlowNotified(ctx, false)
         }
         morning(ctx, b, log)
+        if (Store.autoSaver(ctx)) Tick.autoTick(ctx, b.levelPercent, b.charging)
+        if (Store.chargeAlert(ctx) && !b.charging && b.levelPercent < 40) {
+            val now = java.time.LocalDateTime.now()
+            if (now.hour == 22 && now.minute >= 30 && Store.bedDay(ctx) != now.toLocalDate().toEpochDay()) {
+                Store.setBedDay(ctx, now.toLocalDate().toEpochDay())
+                Guard.notify(ctx, 9, l.getString(R.string.notif_bed_title), l.getString(R.string.notif_bed_body, b.levelPercent))
+            }
+        }
         if (!b.charging) Tick.armChargeStart(ctx)
         runCatching { StatusBar.update(ctx) }
         if (Store.nightSaver(ctx)) Tick.nightTick(ctx)

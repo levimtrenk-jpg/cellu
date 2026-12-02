@@ -172,4 +172,12 @@
     <string name="unit_min">ד</string>
     <string name="unit_hour">ש</string>
     <string name="bar_legend">באייקון: "6ש" = נשארו בערך 6 שעות, "40ד" = 40 דקות. בזמן טעינה זה הזמן עד מלא. סימן % אומר שעדיין מודדים.</string>
+    <string name="notif_score_title">הציון ירד ל-%1$d</string>
+    <string name="notif_score_body">%1$d דברים מבזבזים סוללה. לחצו כדי לראות ולתקן.</string>
+    <string name="auto_title">חיסכון אוטומטי ב-20%</string>
+    <string name="auto_body">מ-20% ומטה סלו מנמיכה בהירות לבד. הבהירות שלכם חוזרת כשמחברים למטען.</string>
+    <string name="notif_bed_title">כדאי לחבר הלילה</string>
+    <string name="notif_bed_body">נשארו %1$d%%. חברו לפני השינה כדי להתחיל מחר מלא.</string>
+    <string name="sus_title">הכי בשימוש היום</string>
+    <string name="sus_time">%1$s היום, מסך ורקע</string>
 </resources>
