@@ -174,6 +174,19 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onRefresh: () -> Unit) {
             }
         }
         if (r != null) {
+            val est = remember(r) {
+                val log = Store.log(ctx); val lv = r.battery.levelPercent
+                if (r.battery.charging) app.cellu.data.Estimate.msToFull(ctx, lv, log)?.let { R.string.est_full to app.cellu.data.Estimate.hm(it) }
+                else app.cellu.data.Estimate.msLeft(lv, app.cellu.data.Estimate.drainRate(log, System.currentTimeMillis()))?.let { R.string.est_left to app.cellu.data.Estimate.hm(it) }
+            }
+            Text(if (est != null) stringResource(est.first, est.second) else stringResource(R.string.est_learning), color = if (est != null) CelluColors.Ice else CelluColors.Muted,
+                fontSize = if (est != null) 20.sp else 14.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            if (r.battery.levelPercent <= 15 && !r.battery.charging) Panel {
+                Text(stringResource(R.string.sos_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+                Body(stringResource(R.string.sos_body))
+                PrimaryButton(stringResource(R.string.sos_saver)) { Haptics.click(view); ctx.startActivity(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                SecondaryButton(stringResource(R.string.sos_display)) { Haptics.click(view); Fixes.openDisplay(ctx) }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Tile(stringResource(R.string.level), "${r.battery.levelPercent}%", Modifier.weight(1f))
                 Tile(stringResource(R.string.temperature), "%.1f°".format(r.battery.temperatureC), Modifier.weight(1f))
@@ -369,6 +382,21 @@ fun FixesScreen(onChanged: () -> Unit) {
                 }
             }
         }
+        val free by produceState(emptyList<app.cellu.usage.UnusedApp>(), r) {
+            value = withContext(Dispatchers.Default) { runCatching { UnusedApps.unrestricted(ctx) }.getOrDefault(emptyList()) }
+        }
+        if (free.isNotEmpty()) {
+            Text(stringResource(R.string.bg_free_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+            Body(stringResource(R.string.bg_free_body))
+            free.forEach { a ->
+                Panel {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(a.label, color = CelluColors.Ice, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        SecondaryButton(stringResource(R.string.bg_limit)) { Haptics.click(view); ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${a.pkg}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }
+                }
+            }
+        }
         if (ScanStore.fixed.isNotEmpty()) {
             Text(stringResource(R.string.fixed_title), color = CelluColors.Green, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
             val undoable = ScanStore.fixed.filter { Fixes.isDirect(it.fix) }
@@ -468,7 +496,7 @@ fun SettingsScreen(tick: Int, onOpenDoc: (Int) -> Unit, onDeleted: () -> Unit) {
             }
             if (deleted) Body(stringResource(R.string.deleted), muted = false)
         }
-        val notifAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+        val notifAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { runCatching { app.cellu.tick.StatusBar.update(ctx) } }
         ToggleRow(stringResource(R.string.night_title), stringResource(R.string.night_body), night) { on ->
             Haptics.tick(view)
             if (on && !Fixes.canWrite(ctx)) Fixes.openWriteSettings(ctx)
@@ -481,6 +509,11 @@ fun SettingsScreen(tick: Int, onOpenDoc: (Int) -> Unit, onDeleted: () -> Unit) {
         var heat by remember { mutableStateOf(Store.heatAlert(ctx)) }
         ToggleRow(stringResource(R.string.heat_title), stringResource(R.string.heat_body), heat) { on ->
             Haptics.tick(view); heat = on; Store.setHeatAlert(ctx, on)
+            if (on && Build.VERSION.SDK_INT >= 33 && !Guard.notificationsAllowed(ctx)) notifAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
+        var bar by remember { mutableStateOf(Store.statusBar(ctx)) }
+        ToggleRow(stringResource(R.string.bar_title), stringResource(R.string.bar_body), bar) { on ->
+            Haptics.tick(view); bar = on; Store.setStatusBar(ctx, on); app.cellu.tick.StatusBar.update(ctx)
             if (on && Build.VERSION.SDK_INT >= 33 && !Guard.notificationsAllowed(ctx)) notifAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
         listOf(1 to R.string.privacy_policy_title, 2 to R.string.accessibility_title, 3 to R.string.licenses_title).forEach { (id, label) ->

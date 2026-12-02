@@ -90,5 +90,10 @@ object Store {
     fun heatAlert(c: Context) = b(c, "heat_alert", true); fun setHeatAlert(c: Context, v: Boolean) = setB(c, "heat_alert", v)
     fun heatNotified(c: Context) = b(c, "heat_notified", false); fun setHeatNotified(c: Context, v: Boolean) = setB(c, "heat_notified", v)
 
+    fun statusBar(c: Context) = b(c, "status_bar", false); fun setStatusBar(c: Context, v: Boolean) = setB(c, "status_bar", v)
+    fun fullNotified(c: Context) = b(c, "full_notified", false); fun setFullNotified(c: Context, v: Boolean) = setB(c, "full_notified", v)
+    fun slowNotified(c: Context) = b(c, "slow_notified", false); fun setSlowNotified(c: Context, v: Boolean) = setB(c, "slow_notified", v)
+    fun morningDay(c: Context) = p(c).getLong("morning_day", 0L); fun setMorningDay(c: Context, d: Long) = p(c).edit().putLong("morning_day", d).apply()
+
     fun clearAll(c: Context) = p(c).edit().clear().apply()
 }

@@ -148,4 +148,25 @@
     <string name="ba_note">Your use changes from day to day, so this is a trend, not proof.</string>
     <string name="heat_title">Heat alert</string>
     <string name="heat_body">Alerts when the phone goes above 42°. Checked about every 15 minutes, so it can come late.</string>
+    <string name="est_left">About %1$s left</string>
+    <string name="est_full">Full in about %1$s</string>
+    <string name="est_learning">Time left appears after a few hours of measuring</string>
+    <string name="sos_title">Low battery</string>
+    <string name="sos_body">Two steps that stretch what is left the most.</string>
+    <string name="sos_saver">Turn on battery saver</string>
+    <string name="sos_display">Lower brightness</string>
+    <string name="bg_free_title">Unlimited in the background</string>
+    <string name="bg_free_body">Android does not limit these apps in the background. If you do not need them there, set Battery to Optimized or Restricted.</string>
+    <string name="bg_limit">Limit</string>
+    <string name="bar_title">Time in status bar</string>
+    <string name="bar_body">Shows hours left, or time to full, next to the clock. Needs a silent pinned notification. Refreshed about every 15 minutes, so it uses almost no battery.</string>
+    <string name="status_channel">Time left</string>
+    <string name="notif_full_title">Fully charged</string>
+    <string name="notif_full_body">You can unplug now. Staying at 100% for hours wears the battery.</string>
+    <string name="notif_slow_title">Charging slower than usual</string>
+    <string name="notif_slow_body">Less than half your usual speed. Often a worn cable or a weak charger.</string>
+    <string name="notif_day_title">Battery may not last the day</string>
+    <string name="notif_day_body">At your usual pace about %1$s is left. Battery saver will stretch it.</string>
+    <string name="notif_night_title">Unusual drain last night</string>
+    <string name="notif_night_body">More than twice your usual overnight drop. Check apps that run without limits in Fixes.</string>
 </resources>

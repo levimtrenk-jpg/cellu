@@ -39,3 +39,11 @@ Background-app steps in the Fixes card; ring closes to full circle + pulse + dot
 - Home: shimmer skeleton while scanning (static if animations off), pull-to-refresh rescans.
 - Crash reports: NOT added (user declined).
 - CI compile + unit tests only.
+
+## v0.4.0 (2.12.2026)
+- זמן שנשאר / זמן עד מלא (Estimate.kt): מבית, ווידג'ט, אריח, ושורת סטטוס (מתג, כבוי כברירת מחדל, אייקון שמצויר ע"י StatusBar.kt; ספירה לאחור של המערכת בתוך ההתראה).
+- התראות חדשות ב-TickWorker: מלא 100% (4), טעינה איטית (5), "לא תחזיק עד הערב" בבוקר (6), פריקה חריגה בלילה (7). מלא/איטי תחת מתג ההגנה על הטעינה; בוקר/לילה תחת Guard.
+- ChargeStartWorker: עבודה חד-פעמית עם requiresCharging — מעדכנת את האייקון ברגע חיבור מטען, בלי polling.
+- תיקונים: רשימת "בלי הגבלה ברקע" (isIgnoringBatteryOptimizations) עם כפתור לפרטי האפליקציה.
+- מצב חירום בבית מתחת ל-15%.
+- חוק סוללה ב-CLAUDE.md. לא נבדק על מכשיר: אייקון bitmap בשורת הסטטוס (יש יצרנים שמציגים רק אייקון סטטי), ושסלו < 1% בהגדרות > סוללה.

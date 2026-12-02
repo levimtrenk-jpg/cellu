@@ -29,4 +29,16 @@ object UnusedApps {
             if (since != null && since < days) null else UnusedApp(pkg, ri.loadLabel(pm).toString(), since)
         }.distinctBy { it.pkg }.sortedByDescending { it.daysSince ?: Int.MAX_VALUE }.take(max)
     }
+
+    /** Installed apps the user (or the app) exempted from Android's battery optimisation, so they may run in the background without limits. */
+    fun unrestricted(ctx: Context, max: Int = 8): List<UnusedApp> {
+        val pm = ctx.packageManager
+        val power = ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        return pm.queryIntentActivities(launcher, 0).mapNotNull { ri ->
+            val pkg = ri.activityInfo.packageName
+            if (pkg == ctx.packageName || ri.activityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0) return@mapNotNull null
+            if (runCatching { power.isIgnoringBatteryOptimizations(pkg) }.getOrDefault(false)) UnusedApp(pkg, ri.loadLabel(pm).toString(), null) else null
+        }.distinctBy { it.pkg }.sortedBy { it.label }.take(max)
+    }
 }

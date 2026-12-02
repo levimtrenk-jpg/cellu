@@ -148,4 +148,25 @@
     <string name="ba_note">השימוש שלך משתנה מיום ליום, אז זו מגמה ולא הוכחה.</string>
     <string name="heat_title">התראת חום</string>
     <string name="heat_body">מתריע כשהטלפון מעל 42°. נבדק בערך כל 15 דקות, אז זה יכול להגיע באיחור.</string>
+    <string name="est_left">נשארו בערך %1$s</string>
+    <string name="est_full">מלא בעוד %1$s בערך</string>
+    <string name="est_learning">הזמן שנשאר יופיע אחרי כמה שעות מדידה</string>
+    <string name="sos_title">סוללה חלשה</string>
+    <string name="sos_body">שני הצעדים שהכי מאריכים את מה שנשאר.</string>
+    <string name="sos_saver">להפעיל חיסכון בסוללה</string>
+    <string name="sos_display">להנמיך בהירות</string>
+    <string name="bg_free_title">בלי הגבלה ברקע</string>
+    <string name="bg_free_body">אנדרואיד לא מגביל את האפליקציות האלה ברקע. אם אין בזה צורך, שנו את הסוללה שלהן ל"מותאם" או "מוגבל".</string>
+    <string name="bg_limit">הגבלה</string>
+    <string name="bar_title">זמן בשורת הסטטוס</string>
+    <string name="bar_body">מציג ליד השעון כמה שעות נשארו, או כמה זמן עד מלא. דורש התראה שקטה קבועה. מתעדכן בערך כל 15 דקות, כך שכמעט לא צורך סוללה.</string>
+    <string name="status_channel">זמן שנשאר</string>
+    <string name="notif_full_title">הסוללה מלאה</string>
+    <string name="notif_full_body">אפשר לנתק. שעות ב-100% שוחקות את הסוללה.</string>
+    <string name="notif_slow_title">הטעינה איטית מהרגיל</string>
+    <string name="notif_slow_body">פחות מחצי מהמהירות הרגילה שלך. בדרך כלל כבל שחוק או מטען חלש.</string>
+    <string name="notif_day_title">הסוללה אולי לא תחזיק עד הערב</string>
+    <string name="notif_day_body">בקצב הרגיל שלך נשארו בערך %1$s. חיסכון בסוללה יאריך את זה.</string>
+    <string name="notif_night_title">פריקה חריגה בלילה</string>
+    <string name="notif_night_body">יותר מפי 2 מהירידה הרגילה שלך בלילה. כדאי לבדוק בתיקונים אפליקציות שרצות בלי הגבלה.</string>
 </resources>
