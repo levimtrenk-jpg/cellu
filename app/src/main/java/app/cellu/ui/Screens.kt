@@ -284,6 +284,12 @@ fun FixesScreen(onChanged: () -> Unit) {
                         if (i.penalty > 0) GainChip("+${i.penalty}")
                     }
                     Body(issueDetail(i))
+                    if (i.fix == FixKind.OPEN_APP) Column(Modifier.fillMaxWidth().sunk(14.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(stringResource(R.string.bg_steps_title, i.param ?: ""), color = CelluColors.Ice, fontSize = 14.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+                        Body(stringResource(R.string.bg_step1), muted = false)
+                        Body(stringResource(R.string.bg_step2), muted = false)
+                        Body(stringResource(R.string.bg_step3))
+                    }
                     if (i.fix != FixKind.NONE) PrimaryButton(fixLabel(i.fix)) {
                         val ok = Fixes.apply(ctx, i)
                         if (ok) Haptics.confirm(view) else Haptics.reject(view)

@@ -120,4 +120,8 @@
     <string name="vendor_samsung">On Samsung, remove Cellu from Sleeping apps and Deep sleeping apps in Battery settings.</string>
     <string name="vendor_oppo">On this phone, allow background activity and auto-launch for Cellu in the app\'s battery settings.</string>
     <string name="vendor_huawei">On this phone, set Cellu to Manage manually in App launch and allow background activity.</string>
+    <string name="bg_steps_title">What to do in the screen that opens (%1$s)</string>
+    <string name="bg_step1">1. Tap Battery (it may be called App battery usage or Battery usage).</string>
+    <string name="bg_step2">2. Choose Restricted, or Optimized if Restricted is missing.</string>
+    <string name="bg_step3">Or tap Force stop at the top of the screen to stop it right now. Different phones word this differently.</string>
 </resources>
