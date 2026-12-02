@@ -112,4 +112,5 @@
     <string name="update_downloading">מורידה ומאמתת…</string>
     <string name="update_bad">הקובץ שהורד לא תאם לסכום הבקרה שלו, ולכן לא הותקן.</string>
     <string name="lang_title">שפה</string><string name="lang_auto">כמו הטלפון</string><string name="lang_he">עברית</string><string name="lang_en">English</string>
+    <string name="fix_all">תקן הכול (%1$d)</string>
 </resources>

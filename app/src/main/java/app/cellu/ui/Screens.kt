@@ -1,5 +1,7 @@
 package app.cellu.ui
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.draw.clip
 import android.content.Intent
@@ -76,7 +78,7 @@ fun CelluApp() {
 
     val rescan: () -> Unit = { tick++ }
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().background(CelluColors.Blue).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(CelluColors.BgTop, CelluColors.BgBottom))).statusBarsPadding()) {
         Box(Modifier.weight(1f)) {
             if (doc != 0) DocScreen(doc) { doc = 0 }
             else if (settings) SettingsScreen(tick = tick, onBack = { settings = false }, onOpenDoc = { doc = it }, onDeleted = { ScanStore.reset(); rescan() })
@@ -95,15 +97,17 @@ fun CelluApp() {
 @Composable
 private fun NavBar(selected: Int, onSelect: (Int) -> Unit) {
     val labels = listOf(R.string.nav_home, R.string.nav_fixes, R.string.nav_progress)
-    Row(Modifier.fillMaxWidth().background(CelluColors.Blue).navigationBarsPadding()) {
+    Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).navigationBarsPadding().fillMaxWidth().raised(22.dp, high = true).padding(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         labels.forEachIndexed { i, l ->
-            Column(
-                Modifier.weight(1f).heightIn(min = 56.dp).selectable(selected = i == selected, role = Role.Tab) { onSelect(i) }.padding(vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+            val on = i == selected
+            Box(
+                Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp))
+                    .then(if (on) Modifier.background(Brush.verticalGradient(listOf(CelluColors.GreenHi, CelluColors.GreenLo))) else Modifier)
+                    .selectable(selected = on, role = Role.Tab) { onSelect(i) },
+                contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.size(width = 24.dp, height = 4.dp).background(if (i == selected) CelluColors.Green else CelluColors.Blue, RoundedCornerShape(2.dp)))
-                Spacer(Modifier.height(6.dp))
-                Text(stringResource(l), color = if (i == selected) CelluColors.Green else CelluColors.Muted, fontSize = 13.sp, fontFamily = Rubik, fontWeight = FontWeight.Medium)
+                Text(stringResource(l), color = if (on) CelluColors.OnGreen else CelluColors.Muted, fontSize = 14.sp, fontFamily = Rubik, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium)
             }
         }
     }
@@ -120,10 +124,11 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
         Store.setGuard(ctx, ok); if (ok) Guard.schedule(ctx)
     }
     val notifOk = remember(tick) { Guard.notificationsAllowed(ctx) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("Cellu", color = CelluColors.Ice, fontSize = 24.sp, fontFamily = Rubik, fontWeight = FontWeight.Bold)
-            Box(Modifier.heightIn(min = 48.dp).clickable { onSettings() }.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.heightIn(min = 48.dp).raised(14.dp).clickable { onSettings() }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.settings), color = CelluColors.Muted, fontSize = 14.sp)
             }
         }
@@ -136,7 +141,7 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
                     ScoreRing(r.score / 100f, r.score.toString(), description = stringResource(R.string.score_desc, r.score))
                     Text(scoreLabel(r.score), color = CelluColors.Ice, fontSize = 18.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
                     val gain = r.issues.sumOf { it.penalty }
-                    Body(if (gain > 0) stringResource(R.string.gain_points, gain) else stringResource(R.string.all_good))
+                    if (gain > 0) GainChip(stringResource(R.string.gain_points, gain)) else Body(stringResource(R.string.all_good))
                 }
             }
         }
@@ -176,18 +181,23 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
                     }
                 }
             }
-            val n = r.issues.size
+        }
+    }
+    if (r != null) {
+        val n = r.issues.size
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
             PrimaryButton(
                 text = when { n == 0 -> stringResource(R.string.all_good); n == 1 -> stringResource(R.string.fix_one); else -> stringResource(R.string.fix_issues, n) },
                 enabled = n > 0,
             ) { onFix() }
         }
     }
+    }
 }
 
 @Composable
 private fun Tile(label: String, value: String, modifier: Modifier) {
-    Column(modifier.background(CelluColors.Surface, RoundedCornerShape(16.dp)).padding(12.dp)) {
+    Column(modifier.sunk(16.dp).padding(12.dp)) {
         Text(value, color = CelluColors.Ice, fontSize = 18.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
         if (label.isNotEmpty()) Text(label, color = CelluColors.Muted, fontSize = 12.sp)
     }
@@ -242,9 +252,20 @@ fun FixesScreen(onChanged: () -> Unit) {
                 SecondaryButton(stringResource(R.string.allow)) { Fixes.openWriteSettings(ctx) }
             }
             if (r.issues.isEmpty()) Body(stringResource(R.string.fixes_none))
-            r.issues.forEach { i ->
+            val direct = r.issues.filter { Fixes.isDirect(it.fix) }
+            if (direct.isNotEmpty()) PrimaryButton(stringResource(R.string.fix_all, direct.size)) {
+                if (!r.canWriteSettings) Fixes.openWriteSettings(ctx) else {
+                    val ok = direct.map { Fixes.apply(ctx, it) }.all { it }
+                    if (ok) Haptics.confirm(view) else Haptics.reject(view)
+                    onChanged()
+                }
+            }
+            r.issues.sortedByDescending { it.penalty }.forEach { i ->
                 Panel {
-                    Text(issueTitle(i), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(issueTitle(i), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        if (i.penalty > 0) GainChip("+${i.penalty}")
+                    }
                     Body(issueDetail(i))
                     if (i.fix != FixKind.NONE) PrimaryButton(fixLabel(i.fix)) {
                         val ok = Fixes.apply(ctx, i)

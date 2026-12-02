@@ -14,7 +14,15 @@ import app.cellu.R
 object CelluColors {
     val Blue = Color(0xFF0B132B)
     val Surface = Color(0xFF131C3A)
-    val Green = Color(0xFF39FF88)
+    val Green = Color(0xFF3DB77C)      // softened UI green; the bright brand green stays in icon and logo
+    val GreenHi = Color(0xFF4FBF86)
+    val GreenLo = Color(0xFF35A06A)
+    val OnGreen = Color(0xFF04170C)
+    val Well = Color(0xFF0B1330)
+    val RaisedTop = Color(0xFF18255A)
+    val RaisedBottom = Color(0xFF111B42)
+    val BgTop = Color(0xFF0C1430)
+    val BgBottom = Color(0xFF080E22)
     val Ice = Color(0xFFF2F5FF)
     val Muted = Color(0xFFA9B3D3)
     val Track = Color(0xFF27315A)
