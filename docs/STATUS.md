@@ -6,6 +6,9 @@ night saver, 80% alert (15 min worker), widget, quick tile, self-update (GitHub 
 In-app language switch (system/he/en), depth design (raised/sunk surfaces, tactile primary button, floating nav, softer green #3DB77C), +N gain chips, Fix all, sticky Home CTA.
 Release flow: bump VERSION and push to main (tag pushes are blocked in the sandbox); release.yml signs with signing/cellu.jks.enc + KEYSTORE_PASSWORD secret.
 Public repo: yes (made public 2 Dec). Pages: not enabled yet (needs browser, Settings > Pages > main /docs).
+## v0.3.0
+OLED pure-black option, "why this score" breakdown, vendor battery hints (Xiaomi/Samsung/Oppo/Huawei), undo all, animated score (respects animator scale 0).
+Next ideas: before/after drain proof (needs data model), Sentry opt-in, Pages, skeleton states, font-scale/small-screen checks.
 ## Not done
 - Sentry opt-in (SDK not added; privacy text says off by default)
 - Release signing key: needs KEYSTORE_B64 + KEYSTORE_PASSWORD secrets (Levi pastes)
