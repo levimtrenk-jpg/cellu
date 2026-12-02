@@ -159,7 +159,7 @@
     <string name="bg_free_body">Android does not limit these apps in the background. If you do not need them there, set Battery to Optimized or Restricted.</string>
     <string name="bg_limit">Limit</string>
     <string name="bar_title">Time in status bar</string>
-    <string name="bar_body">Shows hours left, or time to full, next to the clock. Needs a silent pinned notification. Refreshed about every 15 minutes, so it uses almost no battery.</string>
+    <string name="bar_body">Shows next to the clock: "6h" = about 6 hours left, "40m" = 40 minutes, and while charging the time to full. "22%" means it is still measuring. Pull down the notifications for a live countdown. Needs a silent pinned notification. Refreshed about every 15 minutes, so it uses almost no battery.</string>
     <string name="status_channel">Time left</string>
     <string name="notif_full_title">Fully charged</string>
     <string name="notif_full_body">You can unplug now. Staying at 100% for hours wears the battery.</string>
@@ -169,4 +169,7 @@
     <string name="notif_day_body">At your usual pace about %1$s is left. Battery saver will stretch it.</string>
     <string name="notif_night_title">Unusual drain last night</string>
     <string name="notif_night_body">More than twice your usual overnight drop. Check apps that run without limits in Fixes.</string>
+    <string name="unit_min">m</string>
+    <string name="unit_hour">h</string>
+    <string name="bar_legend">Icon: "6h" = about 6 hours left, "40m" = 40 minutes. While charging it is the time to full. A % sign means still measuring.</string>
 </resources>

@@ -38,9 +38,9 @@ object StatusBar {
         val now = System.currentTimeMillis()
         val ms = if (b.charging) Estimate.msToFull(ctx, b.levelPercent, samples) else Estimate.msLeft(b.levelPercent, Estimate.drainRate(samples, now))
         nm.createNotificationChannel(NotificationChannel(CHANNEL, l.getString(R.string.status_channel), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
-        val icon = if (ms == null) "${b.levelPercent}" else if (ms < 3_600_000L) "${ms / 60_000}′" else "${(ms + 1_800_000L) / 3_600_000L}h"
+        val icon = if (ms == null) "${b.levelPercent}%" else if (ms < 3_600_000L) "${ms / 60_000}" + l.getString(R.string.unit_min) else "${(ms + 1_800_000L) / 3_600_000L}" + l.getString(R.string.unit_hour)
         val title = when {
-            ms == null -> l.getString(R.string.est_learning)
+            ms == null -> "${b.levelPercent}% · " + l.getString(R.string.est_learning)
             b.charging -> l.getString(R.string.est_full, Estimate.hm(ms))
             else -> l.getString(R.string.est_left, Estimate.hm(ms))
         }
@@ -48,6 +48,7 @@ object StatusBar {
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(IconCompat.createWithBitmap(draw(icon)))
             .setContentTitle(title)
+            .setContentText(l.getString(R.string.bar_legend))
             .setOngoing(true).setSilent(true).setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(open)
@@ -60,7 +61,7 @@ object StatusBar {
         val size = 96
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        p.textSize = if (text.length <= 2) 72f else 54f
+        p.textSize = when (text.length) { 1, 2 -> 72f; 3 -> 54f; else -> 42f }
         val y = size / 2f - (p.descent() + p.ascent()) / 2f
         Canvas(bmp).drawText(text, size / 2f, y, p)
         return bmp

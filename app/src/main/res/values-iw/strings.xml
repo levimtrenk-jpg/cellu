@@ -159,7 +159,7 @@
     <string name="bg_free_body">אנדרואיד לא מגביל את האפליקציות האלה ברקע. אם אין בזה צורך, שנו את הסוללה שלהן ל"מותאם" או "מוגבל".</string>
     <string name="bg_limit">הגבלה</string>
     <string name="bar_title">זמן בשורת הסטטוס</string>
-    <string name="bar_body">מציג ליד השעון כמה שעות נשארו, או כמה זמן עד מלא. דורש התראה שקטה קבועה. מתעדכן בערך כל 15 דקות, כך שכמעט לא צורך סוללה.</string>
+    <string name="bar_body">מציג ליד השעון: "6ש" = נשארו בערך 6 שעות, "40ד" = 40 דקות, ובזמן טעינה הזמן עד מלא. "22%" אומר שעדיין מודדים. במשיכת ההתראות למטה רואים ספירה לאחור חיה. דורש התראה שקטה קבועה. מתעדכן בערך כל 15 דקות, כך שכמעט לא צורך סוללה.</string>
     <string name="status_channel">זמן שנשאר</string>
     <string name="notif_full_title">הסוללה מלאה</string>
     <string name="notif_full_body">אפשר לנתק. שעות ב-100% שוחקות את הסוללה.</string>
@@ -169,4 +169,7 @@
     <string name="notif_day_body">בקצב הרגיל שלך נשארו בערך %1$s. חיסכון בסוללה יאריך את זה.</string>
     <string name="notif_night_title">פריקה חריגה בלילה</string>
     <string name="notif_night_body">יותר מפי 2 מהירידה הרגילה שלך בלילה. כדאי לבדוק בתיקונים אפליקציות שרצות בלי הגבלה.</string>
+    <string name="unit_min">ד</string>
+    <string name="unit_hour">ש</string>
+    <string name="bar_legend">באייקון: "6ש" = נשארו בערך 6 שעות, "40ד" = 40 דקות. בזמן טעינה זה הזמן עד מלא. סימן % אומר שעדיין מודדים.</string>
 </resources>
