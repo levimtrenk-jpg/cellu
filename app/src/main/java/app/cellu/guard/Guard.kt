@@ -49,10 +49,7 @@ class GuardWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
         if (!Store.guardEnabled(ctx)) return Result.success()
         val b = BatteryReader.read(ctx)
         val now = System.currentTimeMillis()
-        if (b.temperatureC >= 42f && Store.cooldownOk(ctx, "heat", now)) {
-            Guard.notify(ctx, 1, app.cellu.data.Lang.wrap(ctx).getString(R.string.notif_heat_title), app.cellu.data.Lang.wrap(ctx).getString(R.string.notif_heat_body, "%.1f".format(b.temperatureC)))
-            Store.markCooldown(ctx, "heat", now)
-        }
+        // Heat is checked every 15 minutes by TickWorker (its own toggle), not here.
         val last = Store.lastSample(ctx)
         if (last != null && !b.charging && !last.charging) {
             val hours = (now - last.time) / 3_600_000f

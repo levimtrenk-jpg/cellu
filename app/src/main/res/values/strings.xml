@@ -148,6 +148,4 @@
     <string name="ba_note">Your use changes from day to day, so this is a trend, not proof.</string>
     <string name="heat_title">Heat alert</string>
     <string name="heat_body">Alerts when the phone goes above 42°. Checked about every 15 minutes, so it can come late.</string>
-    <string name="notif_heat_title">Your phone is hot</string>
-    <string name="notif_heat_body">%1$s° right now. Take it out of the sun or the case, and pause games or navigation for a while.</string>
 </resources>

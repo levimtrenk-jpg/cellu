@@ -35,7 +35,7 @@ Background-app steps in the Fixes card; ring closes to full circle + pulse + dot
 ## v0.3.6 (2 Dec 2026)
 - Drain log: TickWorker now always runs (15 min) and records level/charging; kept 14 days in prefs ("log"). Drain.kt = pure maths (skips charging and gaps > 2h), unit-tested.
 - Progress: "Today" line graph + unplugged drop, overnight line (00:00–07:00 window, -1h), Before/After card (needs 3 days each side of first fix, >=6 measured hours each).
-- Heat alert (default on): notify once at >=42°, reset under 38°.
+- Heat alert moved from hourly GuardWorker to 15-min TickWorker with its own toggle (default on): once at >=42°, re-arms under 38°. (Lesson: guard already had heat; check existing features before proposing "new".)
 - Home: shimmer skeleton while scanning (static if animations off), pull-to-refresh rescans.
 - Crash reports: NOT added (user declined).
 - CI compile + unit tests only.

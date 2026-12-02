@@ -59,7 +59,7 @@ class TickWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
         if (Store.heatAlert(ctx)) {
             if (b.temperatureC >= 42f && !Store.heatNotified(ctx)) {
                 val l = app.cellu.data.Lang.wrap(ctx)
-                Guard.notify(ctx, 4, l.getString(R.string.notif_heat_title), l.getString(R.string.notif_heat_body, "%.0f".format(b.temperatureC)))
+                Guard.notify(ctx, 1, l.getString(R.string.notif_heat_title), l.getString(R.string.notif_heat_body, "%.1f".format(b.temperatureC)))
                 Store.setHeatNotified(ctx, true)
             } else if (b.temperatureC < 38f) Store.setHeatNotified(ctx, false)
         }

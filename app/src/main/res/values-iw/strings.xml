@@ -148,6 +148,4 @@
     <string name="ba_note">השימוש שלך משתנה מיום ליום, אז זו מגמה ולא הוכחה.</string>
     <string name="heat_title">התראת חום</string>
     <string name="heat_body">מתריע כשהטלפון מעל 42°. נבדק בערך כל 15 דקות, אז זה יכול להגיע באיחור.</string>
-    <string name="notif_heat_title">הטלפון חם</string>
-    <string name="notif_heat_body">%1$s° עכשיו. הוצא אותו מהשמש או מהכיסוי, ועצור משחקים או ניווט לזמן מה.</string>
 </resources>
