@@ -186,7 +186,6 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
                     SecondaryButton(stringResource(R.string.enable)) { if (Build.VERSION.SDK_INT >= 33) notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
                 }
             }
-            if (notifOk && Store.guardEnabled(ctx) && !batteryExempt(ctx)) OptimizationPanel()
             if (r.topApps.isNotEmpty()) {
                 Panel {
                     Text(stringResource(R.string.top_apps), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
@@ -431,7 +430,6 @@ fun SettingsScreen(tick: Int, onBack: () -> Unit, onOpenDoc: (Int) -> Unit, onDe
             Haptics.tick(view); charge = on; Store.setChargeAlert(ctx, on); Tick.sync(ctx)
             if (on && Build.VERSION.SDK_INT >= 33 && !Guard.notificationsAllowed(ctx)) notifAsk.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
-        if (guard && Guard.notificationsAllowed(ctx) && !remember(tick) { batteryExempt(ctx) }) OptimizationPanel()
         listOf(1 to R.string.privacy_policy_title, 2 to R.string.accessibility_title, 3 to R.string.licenses_title).forEach { (id, label) ->
             Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(CelluColors.Surface, RoundedCornerShape(16.dp)).clickable { Haptics.click(view); onOpenDoc(id) }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(label), color = CelluColors.Ice, fontSize = 16.sp)
@@ -442,30 +440,6 @@ fun SettingsScreen(tick: Int, onBack: () -> Unit, onOpenDoc: (Int) -> Unit, onDe
     }
 }
 
-
-fun batteryExempt(ctx: android.content.Context): Boolean =
-    (ctx.getSystemService(android.content.Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
-
-@Composable
-fun OptimizationPanel() {
-    val ctx = LocalContext.current
-    Panel {
-        Text(stringResource(R.string.opt_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
-        Body(stringResource(R.string.opt_body))
-        val maker = Build.MANUFACTURER.lowercase()
-        val vendorHint = when {
-            "xiaomi" in maker || "redmi" in maker || "poco" in maker -> R.string.vendor_xiaomi
-            "samsung" in maker -> R.string.vendor_samsung
-            "oppo" in maker || "realme" in maker || "oneplus" in maker -> R.string.vendor_oppo
-            "huawei" in maker || "honor" in maker -> R.string.vendor_huawei
-            else -> null
-        }
-        if (vendorHint != null) Body(stringResource(vendorHint), muted = false)
-        SecondaryButton(stringResource(R.string.allow)) {
-            runCatching { ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        }
-    }
-}
 
 @Composable
 fun DocScreen(id: Int, onBack: () -> Unit) {
