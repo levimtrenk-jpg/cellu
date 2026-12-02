@@ -2,6 +2,10 @@
 ## Done (CI green: unit tests, assembleDebug, assembleRelease/R8)
 Doctor, Guard, Coach, fonts, Hebrew wordmark, splash, unused apps, battery exemption, privacy/accessibility/licenses screens,
 night saver, 80% alert (15 min worker), widget, quick tile, self-update (GitHub Releases + sha256 + FileProvider), release workflow (tag v*), docs site (docs/).
+## v0.2.0 (2 Dec 2026)
+In-app language switch (system/he/en), depth design (raised/sunk surfaces, tactile primary button, floating nav, softer green #3DB77C), +N gain chips, Fix all, sticky Home CTA.
+Release flow: bump VERSION and push to main (tag pushes are blocked in the sandbox); release.yml signs with signing/cellu.jks.enc + KEYSTORE_PASSWORD secret.
+Public repo: yes (made public 2 Dec). Pages: not enabled yet (needs browser, Settings > Pages > main /docs).
 ## Not done
 - Sentry opt-in (SDK not added; privacy text says off by default)
 - Release signing key: needs KEYSTORE_B64 + KEYSTORE_PASSWORD secrets (Levi pastes)
