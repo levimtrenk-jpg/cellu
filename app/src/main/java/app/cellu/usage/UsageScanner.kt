@@ -24,7 +24,7 @@ object UsageScanner {
     }
 
     /** Foreground and foreground-service time per app over the last 24 hours. */
-    fun scan(ctx: Context, windowMs: Long = 24 * 3600_000L): List<AppUsage> {
+    fun scan(ctx: Context, windowMs: Long = 24 * 3600_000L, since: (String) -> Long = { 0L }): List<AppUsage> {
         val usm = ctx.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val end = System.currentTimeMillis()
         val events = usm.queryEvents(end - windowMs, end)
@@ -38,6 +38,7 @@ object UsageScanner {
         while (events.hasNextEvent()) {
             events.getNextEvent(e)
             val pkg = e.packageName ?: continue
+            if (e.timeStamp < since(pkg)) continue
             when (e.eventType) {
                 FG_START -> fgOpen.putIfAbsent(pkg, e.timeStamp)
                 FG_STOP -> close(fgOpen, fg, pkg, e.timeStamp)

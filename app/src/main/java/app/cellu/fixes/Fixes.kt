@@ -35,7 +35,7 @@ object Fixes {
         FixKind.OPEN_NFC -> launch(ctx, Intent(Settings.ACTION_NFC_SETTINGS))
         FixKind.OPEN_BLUETOOTH -> launch(ctx, Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
         FixKind.OPEN_LOCATION -> launch(ctx, Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
-        FixKind.OPEN_APP -> launch(ctx, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${issue.pkg}")))
+        FixKind.OPEN_APP -> { Store.setPending(ctx, issue.pkg); launch(ctx, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${issue.pkg}"))) }
         FixKind.NONE -> false
     }
 

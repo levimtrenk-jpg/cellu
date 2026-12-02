@@ -68,6 +68,10 @@ object Store {
     fun lastUpdateCheck(c: Context) = p(c).getLong("last_update_check", 0L); fun setLastUpdateCheck(c: Context, t: Long) = p(c).edit().putLong("last_update_check", t).apply()
 
     fun oled(c: Context) = b(c, "oled", false); fun setOled(c: Context, v: Boolean) = setB(c, "oled", v)
+    fun handledAt(c: Context, pkg: String) = p(c).getLong("handled_$pkg", 0L)
+    fun markHandled(c: Context, pkg: String, t: Long) = p(c).edit().putLong("handled_$pkg", t).apply()
+    fun pendingPkg(c: Context): String? = p(c).getString("pending_pkg", null)
+    fun setPending(c: Context, pkg: String?) = p(c).edit().apply { if (pkg == null) remove("pending_pkg") else putString("pending_pkg", pkg) }.apply()
     fun lang(c: Context) = p(c).getString("lang", "system") ?: "system"
     fun setLang(c: Context, v: String) = p(c).edit().putString("lang", v).apply()
 

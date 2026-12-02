@@ -63,7 +63,10 @@ fun CelluApp() {
     var tick by remember { mutableIntStateOf(-1) }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
-        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) tick++ }
+        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) {
+            Store.pendingPkg(ctx)?.let { pkg -> if (app.cellu.usage.Quiet.isQuiet(ctx, pkg)) Store.markHandled(ctx, pkg, System.currentTimeMillis()); Store.setPending(ctx, null) }
+            tick++
+        } }
         owner.lifecycle.addObserver(o)
         onDispose { owner.lifecycle.removeObserver(o) }
     }

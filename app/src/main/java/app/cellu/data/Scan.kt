@@ -14,7 +14,7 @@ object Scan {
     fun run(ctx: Context): ScanResult {
         val battery = BatteryReader.read(ctx)
         val access = UsageScanner.hasAccess(ctx)
-        val usage = if (access) runCatching { UsageScanner.scan(ctx) }.getOrNull() else null
+        val usage = if (access) runCatching { UsageScanner.scan(ctx, since = { Store.handledAt(ctx, it) }) }.getOrNull() else null
         val cr = ctx.contentResolver
         val inputs = Inputs(
             tempC = battery.temperatureC,
@@ -25,7 +25,7 @@ object Scan {
             nfc = runCatching { NfcAdapter.getDefaultAdapter(ctx)?.isEnabled == true }.getOrDefault(false),
             bluetooth = runCatching { (ctx.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter?.isEnabled == true }.getOrDefault(false),
             location = runCatching { (ctx.getSystemService(Context.LOCATION_SERVICE) as? LocationManager)?.isLocationEnabled == true }.getOrDefault(false),
-            heavyApps = usage,
+            heavyApps = usage?.filterNot { app.cellu.usage.Quiet.isQuiet(ctx, it.pkg) },
         )
         val issues = ScoreEngine.issues(inputs)
         return ScanResult(
