@@ -36,6 +36,7 @@ object Scan {
             usageAccess = access,
             canWriteSettings = Fixes.canWrite(ctx),
             capacityMah = BatteryReader.capacityMah(ctx, battery.levelPercent),
+            screenMs = usage?.sumOf { it.foregroundMs } ?: 0L,
         )
     }
 }

@@ -16,7 +16,7 @@ data class Issue(
     val key: String get() = "$id:${pkg ?: ""}"
 }
 
-data class BatteryState(val levelPercent: Int, val temperatureC: Float, val charging: Boolean, val healthOk: Boolean = true)
+data class BatteryState(val levelPercent: Int, val temperatureC: Float, val charging: Boolean, val healthOk: Boolean = true, val plug: Int = 0, val voltageMv: Int = 0, val cycles: Int? = null)
 
 data class ScanResult(
     val score: Int,
@@ -26,4 +26,5 @@ data class ScanResult(
     val usageAccess: Boolean,
     val canWriteSettings: Boolean,
     val capacityMah: Int?,
+    val screenMs: Long = 0L,
 )

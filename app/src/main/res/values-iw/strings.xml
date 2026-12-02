@@ -118,4 +118,13 @@
     <string name="bg_step1">1. לחץ על "סוללה" (לפעמים "שימוש בסוללה" או "שימוש בסוללה של האפליקציה").</string>
     <string name="bg_step2">2. בחר "מוגבל", ואם אין כזה בחר "מותאם".</string>
     <string name="bg_step3">אפשר גם ללחוץ למעלה על "עצירה בכוח" כדי לעצור אותה עכשיו. הניסוח משתנה בין טלפונים.</string>
+    <string name="details_title">פרטים</string>
+    <string name="detail_screen">זמן שימוש באפליקציות, 24 שעות</string>
+    <string name="detail_source">מקור חשמל</string>
+    <string name="detail_voltage">מתח</string>
+    <string name="detail_capacity">קיבולת משוערת</string>
+    <string name="detail_cycles">מחזורי טעינה</string>
+    <string name="plug_ac">מטען קיר</string>
+    <string name="plug_usb">USB</string>
+    <string name="plug_wireless">אלחוטי</string>
 </resources>

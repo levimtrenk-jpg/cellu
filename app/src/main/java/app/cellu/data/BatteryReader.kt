@@ -18,7 +18,10 @@ object BatteryReader {
         val health = i?.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN) ?: 1
         val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
         val pct = if (level >= 0 && scale > 0) level * 100 / scale else 0
-        return BatteryState(pct, temp, charging, healthOk = health !in 3..7)
+        val plug = i?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+        val mv = i?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
+        val cycles = if (android.os.Build.VERSION.SDK_INT >= 34) i?.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1)?.takeIf { it > 0 } else null
+        return BatteryState(pct, temp, charging, healthOk = health !in 3..7, plug = plug, voltageMv = mv, cycles = cycles)
     }
 
     /** Estimated full capacity in mAh from the charge counter. Null when the device does not report it. */

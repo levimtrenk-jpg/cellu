@@ -19,3 +19,9 @@ Background-app steps in the Fixes card; ring closes to full circle + pulse + dot
 ## Gotchas
 - Cloud sandbox cannot reach Maven: build only via CI; track runs by head sha
 - org.json needs a test dependency in unit tests
+
+## v0.3.4 (2 Dec 2026)
+- Bottom bar now has 4 tabs with outline icons: Home, Fixes, Progress, Settings. Settings is a tab (no top link, no back row); the bar hides only inside legal docs.
+- Home: new Details card (app screen time 24h, power source when charging, voltage, estimated capacity, charge cycles on Android 14+). Items shown only when the device reports them.
+- Deliberately not added: remaining battery time while discharging (no reliable Android API).
+- Verified by CI compile only, not on a device.

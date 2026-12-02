@@ -118,4 +118,13 @@
     <string name="bg_step1">1. Tap Battery (it may be called App battery usage or Battery usage).</string>
     <string name="bg_step2">2. Choose Restricted, or Optimized if Restricted is missing.</string>
     <string name="bg_step3">Or tap Force stop at the top of the screen to stop it right now. Different phones word this differently.</string>
+    <string name="details_title">Details</string>
+    <string name="detail_screen">App screen time, 24 hours</string>
+    <string name="detail_source">Power source</string>
+    <string name="detail_voltage">Voltage</string>
+    <string name="detail_capacity">Estimated capacity</string>
+    <string name="detail_cycles">Charge cycles</string>
+    <string name="plug_ac">Wall charger</string>
+    <string name="plug_usb">USB</string>
+    <string name="plug_wireless">Wireless</string>
 </resources>

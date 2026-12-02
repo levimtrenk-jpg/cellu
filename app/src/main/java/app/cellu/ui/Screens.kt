@@ -57,7 +57,6 @@ fun CelluApp() {
     val ctx = LocalContext.current
     val view = LocalView.current
     var tab by remember { mutableIntStateOf(0) }
-    var settings by remember { mutableStateOf(false) }
     var doc by remember { mutableIntStateOf(0) }
     var splash by rememberSaveable { mutableStateOf(true) }
     var tick by remember { mutableIntStateOf(-1) }
@@ -77,22 +76,21 @@ fun CelluApp() {
     }
     LaunchedEffect(Unit) { if (Store.guardEnabled(ctx) && Guard.notificationsAllowed(ctx)) Guard.schedule(ctx) }
     BackHandler(enabled = doc != 0) { doc = 0 }
-    BackHandler(enabled = settings && doc == 0) { settings = false }
-    BackHandler(enabled = !settings && tab != 0) { tab = 0 }
+    BackHandler(enabled = doc == 0 && tab != 0) { tab = 0 }
 
     val rescan: () -> Unit = { tick++ }
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(if (UiPrefs.oled) Brush.verticalGradient(listOf(Color.Black, Color.Black)) else Brush.verticalGradient(listOf(CelluColors.BgTop, CelluColors.BgBottom))).statusBarsPadding()) {
         Box(Modifier.weight(1f)) {
             if (doc != 0) DocScreen(doc) { doc = 0 }
-            else if (settings) SettingsScreen(tick = tick, onBack = { settings = false }, onOpenDoc = { doc = it }, onDeleted = { ScanStore.reset(); rescan() })
             else when (tab) {
-                0 -> HomeScreen(tick, onFix = { Haptics.tick(view); tab = 1 }, onSettings = { Haptics.click(view); settings = true })
+                0 -> HomeScreen(tick, onFix = { Haptics.tick(view); tab = 1 })
                 1 -> FixesScreen(onChanged = rescan)
-                else -> ProgressScreen()
+                2 -> ProgressScreen()
+                else -> SettingsScreen(tick = tick, onOpenDoc = { doc = it }, onDeleted = { ScanStore.reset(); rescan() })
             }
         }
-        if (!settings) NavBar(tab) { Haptics.tick(view); tab = it }
+        if (doc == 0) NavBar(tab) { Haptics.tick(view); tab = it }
     }
     if (splash) SplashOverlay { splash = false }
     }
@@ -100,7 +98,8 @@ fun CelluApp() {
 
 @Composable
 private fun NavBar(selected: Int, onSelect: (Int) -> Unit) {
-    val labels = listOf(R.string.nav_home, R.string.nav_fixes, R.string.nav_progress)
+    val labels = listOf(R.string.nav_home, R.string.nav_fixes, R.string.nav_progress, R.string.settings)
+    val icons = listOf(NavIcons.home, NavIcons.fixes, NavIcons.progress, NavIcons.settings)
     Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).navigationBarsPadding().fillMaxWidth().raised(22.dp, high = true).padding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         labels.forEachIndexed { i, l ->
@@ -111,7 +110,11 @@ private fun NavBar(selected: Int, onSelect: (Int) -> Unit) {
                     .selectable(selected = on, role = Role.Tab) { onSelect(i) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(l), color = if (on) CelluColors.OnGreen else CelluColors.Muted, fontSize = 14.sp, fontFamily = Rubik, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium)
+                val tint = if (on) CelluColors.OnGreen else CelluColors.Muted
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(vertical = 6.dp)) {
+                    androidx.compose.material3.Icon(icons[i], contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                    Text(stringResource(l), color = tint, fontSize = 11.sp, maxLines = 1, fontFamily = Rubik, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium)
+                }
             }
         }
     }
@@ -121,7 +124,7 @@ private fun NavBar(selected: Int, onSelect: (Int) -> Unit) {
 private fun scoreLabel(score: Int) = stringResource(when { score >= 80 -> R.string.score_good; score >= 55 -> R.string.score_ok; else -> R.string.score_bad })
 
 @Composable
-fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
+fun HomeScreen(tick: Int, onFix: () -> Unit) {
     val ctx = LocalContext.current
     val r = ScanStore.result
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
@@ -132,12 +135,7 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
     val view = LocalView.current
     Column(Modifier.fillMaxSize()) {
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Cellu", color = CelluColors.Ice, fontSize = 24.sp, fontFamily = Rubik, fontWeight = FontWeight.Bold)
-            Box(Modifier.heightIn(min = 48.dp).raised(14.dp).clickable { onSettings() }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.settings), color = CelluColors.Muted, fontSize = 14.sp)
-            }
-        }
+        Text("Cellu", color = CelluColors.Ice, fontSize = 24.sp, fontFamily = Rubik, fontWeight = FontWeight.Bold)
         Panel(Modifier.padding(vertical = 4.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (r == null) {
@@ -186,6 +184,15 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
                     SecondaryButton(stringResource(R.string.enable)) { if (Build.VERSION.SDK_INT >= 33) notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
                 }
             }
+            Panel {
+                Text(stringResource(R.string.details_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+                if (r.usageAccess) DetailRow(stringResource(R.string.detail_screen), fmtDuration(r.screenMs))
+                val plugName = when (r.battery.plug) { 1 -> R.string.plug_ac; 2 -> R.string.plug_usb; 4 -> R.string.plug_wireless; else -> 0 }
+                if (r.battery.charging && plugName != 0) DetailRow(stringResource(R.string.detail_source), stringResource(plugName))
+                if (r.battery.voltageMv > 0) DetailRow(stringResource(R.string.detail_voltage), "%.2f V".format(r.battery.voltageMv / 1000f))
+                r.capacityMah?.let { DetailRow(stringResource(R.string.detail_capacity), "≈ $it mAh") }
+                r.battery.cycles?.let { DetailRow(stringResource(R.string.detail_cycles), it.toString()) }
+            }
             if (r.topApps.isNotEmpty()) {
                 Panel {
                     Text(stringResource(R.string.top_apps), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
@@ -211,6 +218,14 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
             ) { onFix() }
         }
     }
+    }
+}
+
+@Composable
+private fun DetailRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = CelluColors.Muted, fontSize = 14.sp)
+        Text(value, color = CelluColors.Ice, fontSize = 14.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -370,18 +385,13 @@ fun ProgressScreen() {
 }
 
 @Composable
-fun SettingsScreen(tick: Int, onBack: () -> Unit, onOpenDoc: (Int) -> Unit, onDeleted: () -> Unit) {
+fun SettingsScreen(tick: Int, onOpenDoc: (Int) -> Unit, onDeleted: () -> Unit) {
     val ctx = LocalContext.current
     val view = LocalView.current
     var guard by remember { mutableStateOf(Store.guardEnabled(ctx)) }
     var deleted by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.heightIn(min = 48.dp).clickable { Haptics.click(view); onBack() }.padding(end = 16.dp), contentAlignment = Alignment.CenterStart) {
-                Text(stringResource(R.string.back), color = CelluColors.Green, fontSize = 14.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
-            }
-            Heading(stringResource(R.string.settings_title))
-        }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Heading(stringResource(R.string.settings_title))
         Panel {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.guard_toggle), color = CelluColors.Ice, fontSize = 16.sp)
