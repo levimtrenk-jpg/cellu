@@ -1,6 +1,6 @@
 package app.cellu.ui
 
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.border
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.draw.clip
@@ -78,7 +78,7 @@ fun CelluApp() {
 
     val rescan: () -> Unit = { tick++ }
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(CelluColors.BgTop, CelluColors.BgBottom))).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(if (UiPrefs.oled) Brush.verticalGradient(listOf(Color.Black, Color.Black)) else Brush.verticalGradient(listOf(CelluColors.BgTop, CelluColors.BgBottom))).statusBarsPadding()) {
         Box(Modifier.weight(1f)) {
             if (doc != 0) DocScreen(doc) { doc = 0 }
             else if (settings) SettingsScreen(tick = tick, onBack = { settings = false }, onOpenDoc = { doc = it }, onDeleted = { ScanStore.reset(); rescan() })
@@ -124,6 +124,8 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
         Store.setGuard(ctx, ok); if (ok) Guard.schedule(ctx)
     }
     val notifOk = remember(tick) { Guard.notificationsAllowed(ctx) }
+    var why by remember { mutableStateOf(false) }
+    val view = LocalView.current
     Column(Modifier.fillMaxSize()) {
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -138,10 +140,24 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onSettings: () -> Unit) {
                     ScoreRing(0f, "…")
                     Body(stringResource(R.string.scanning))
                 } else {
-                    ScoreRing(r.score / 100f, r.score.toString(), description = stringResource(R.string.score_desc, r.score))
+                    val calm = remember { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+                    val shown by androidx.compose.animation.core.animateIntAsState(r.score, androidx.compose.animation.core.tween(if (calm) 0 else 900), label = "score")
+                    ScoreRing(shown / 100f, shown.toString(), description = stringResource(R.string.score_desc, r.score))
                     Text(scoreLabel(r.score), color = CelluColors.Ice, fontSize = 18.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
                     val gain = r.issues.sumOf { it.penalty }
                     if (gain > 0) GainChip(stringResource(R.string.gain_points, gain)) else Body(stringResource(R.string.all_good))
+                    if (r.issues.isNotEmpty()) {
+                        SecondaryButton(stringResource(if (why) R.string.why_hide else R.string.why_show)) { Haptics.click(view); why = !why }
+                        if (why) Column(Modifier.fillMaxWidth().sunk(14.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Body(stringResource(R.string.why_intro), muted = false)
+                            r.issues.sortedByDescending { it.penalty }.forEach { i ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(issueTitle(i), color = CelluColors.Ice, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                    Text("−${i.penalty}", color = CelluColors.Muted, fontSize = 14.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -294,6 +310,8 @@ fun FixesScreen(onChanged: () -> Unit) {
         }
         if (ScanStore.fixed.isNotEmpty()) {
             Text(stringResource(R.string.fixed_title), color = CelluColors.Green, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+            val undoable = ScanStore.fixed.filter { Fixes.isDirect(it.fix) }
+            if (undoable.size > 1) SecondaryButton(stringResource(R.string.undo_all)) { undoable.forEach { Fixes.undo(ctx, it.fix) }; Haptics.undo(view); onChanged() }
             ScanStore.fixed.toList().forEach { i ->
                 Panel {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -380,6 +398,8 @@ fun SettingsScreen(tick: Int, onBack: () -> Unit, onOpenDoc: (Int) -> Unit, onDe
                 }
             }
         }
+        var oledOn by remember { mutableStateOf(Store.oled(ctx)) }
+        ToggleRow(stringResource(R.string.oled_title), stringResource(R.string.oled_body), oledOn) { on -> Haptics.tick(view); oledOn = on; Store.setOled(ctx, on); UiPrefs.oled = on }
         UpdatePanel()
         var night by remember { mutableStateOf(Store.nightSaver(ctx)) }
         var charge by remember { mutableStateOf(Store.chargeAlert(ctx)) }
@@ -422,6 +442,15 @@ fun OptimizationPanel() {
     Panel {
         Text(stringResource(R.string.opt_title), color = CelluColors.Ice, fontSize = 16.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
         Body(stringResource(R.string.opt_body))
+        val maker = Build.MANUFACTURER.lowercase()
+        val vendorHint = when {
+            "xiaomi" in maker || "redmi" in maker || "poco" in maker -> R.string.vendor_xiaomi
+            "samsung" in maker -> R.string.vendor_samsung
+            "oppo" in maker || "realme" in maker || "oneplus" in maker -> R.string.vendor_oppo
+            "huawei" in maker || "honor" in maker -> R.string.vendor_huawei
+            else -> null
+        }
+        if (vendorHint != null) Body(stringResource(vendorHint), muted = false)
         SecondaryButton(stringResource(R.string.allow)) {
             runCatching { ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }

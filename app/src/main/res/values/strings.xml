@@ -113,4 +113,11 @@
     <string name="update_bad">The downloaded file did not match its checksum, so it was not installed.</string>
     <string name="lang_title">Language</string><string name="lang_auto">Phone</string><string name="lang_he">עברית</string><string name="lang_en">English</string>
     <string name="fix_all">Fix all (%1$d)</string>
+    <string name="oled_title">Pure black background</string><string name="oled_body">Saves battery on OLED screens, since black pixels are switched off.</string>
+    <string name="why_show">Why this score?</string><string name="why_hide">Hide</string><string name="why_intro">Points lost, from the biggest:</string>
+    <string name="undo_all">Undo all</string>
+    <string name="vendor_xiaomi">On Xiaomi, open the app\'s battery saver setting and choose No restrictions, and turn on Autostart.</string>
+    <string name="vendor_samsung">On Samsung, remove Cellu from Sleeping apps and Deep sleeping apps in Battery settings.</string>
+    <string name="vendor_oppo">On this phone, allow background activity and auto-launch for Cellu in the app\'s battery settings.</string>
+    <string name="vendor_huawei">On this phone, set Cellu to Manage manually in App launch and allow background activity.</string>
 </resources>

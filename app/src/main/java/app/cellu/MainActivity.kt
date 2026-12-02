@@ -13,6 +13,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        app.cellu.ui.UiPrefs.oled = app.cellu.data.Store.oled(this)
         setContent { CelluTheme { CelluApp() } }
     }
 }
