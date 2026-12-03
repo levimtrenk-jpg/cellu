@@ -150,7 +150,7 @@
     <string name="heat_body">Alerts when the phone goes above 42°. Checked about every 15 minutes, so it can come late.</string>
     <string name="est_left">About %1$s left</string>
     <string name="est_full">Full in about %1$s</string>
-    <string name="est_learning">Time left appears after a few hours of measuring</string>
+    <string name="est_learning">No reading from the battery yet</string>
     <string name="sos_title">Low battery</string>
     <string name="sos_body">Two steps that stretch what is left the most.</string>
     <string name="sos_saver">Turn on battery saver</string>

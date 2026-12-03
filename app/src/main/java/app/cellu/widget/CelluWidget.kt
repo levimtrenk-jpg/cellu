@@ -42,7 +42,7 @@ class CelluWidget : AppWidgetProvider() {
         fun left(ctx: Context, b: app.cellu.data.BatteryState): String? {
             val log = app.cellu.data.Store.log(ctx)
             return if (b.charging) app.cellu.data.Estimate.msToFull(ctx, b.levelPercent, log)?.let { "↑" + app.cellu.data.Estimate.hm(it) }
-            else app.cellu.data.Estimate.msLeft(b.levelPercent, app.cellu.data.Estimate.drainRate(log, System.currentTimeMillis()))?.let { app.cellu.data.Estimate.hm(it) }
+            else app.cellu.data.Estimate.left(ctx, b.levelPercent, log, System.currentTimeMillis())?.let { app.cellu.data.Estimate.hm(it) }
         }
 
         fun refresh(ctx: Context) {

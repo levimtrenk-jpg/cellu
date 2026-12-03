@@ -178,7 +178,7 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onRefresh: () -> Unit) {
             val est = remember(r) {
                 val log = Store.log(ctx); val lv = r.battery.levelPercent
                 if (r.battery.charging) app.cellu.data.Estimate.msToFull(ctx, lv, log)?.let { R.string.est_full to app.cellu.data.Estimate.hm(it) }
-                else app.cellu.data.Estimate.msLeft(lv, app.cellu.data.Estimate.drainRate(log, System.currentTimeMillis()))?.let { R.string.est_left to app.cellu.data.Estimate.hm(it) }
+                else app.cellu.data.Estimate.left(ctx, lv, log, System.currentTimeMillis())?.let { R.string.est_left to app.cellu.data.Estimate.hm(it) }
             }
             Text(if (est != null) stringResource(est.first, est.second) else stringResource(R.string.est_learning), color = if (est != null) CelluColors.Ice else CelluColors.Muted,
                 fontSize = if (est != null) 20.sp else 14.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)

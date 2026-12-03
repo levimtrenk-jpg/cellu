@@ -56,3 +56,7 @@ Background-app steps in the Fixes card; ring closes to full circle + pulse + dot
 - בית: "הכי בשימוש היום" (3 אפליקציות, 10+ דקות) עם כפתור הגבלה.
 - Guard.notify פותח עכשיו את האפליקציה.
 - לקח: אחרי push לוודא שה-run נוצר (פעם אחת GitHub לא הפעיל; workflow_dispatch פתר).
+
+## v0.4.3
+- הערכת זמן מיידית: זרם חי מהשבב (charge_counter/current_now) עד שיש מדידות; אחר כך שילוב 3 שעות אחרונות + ממוצע 14 יום; האחוז האחרון לא נספר.
+- לבדוק על מכשיר: האם current_now סביר (יש יצרנים שמדווחים mA).

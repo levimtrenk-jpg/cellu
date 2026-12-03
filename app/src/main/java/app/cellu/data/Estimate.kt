@@ -18,6 +18,37 @@ object Estimate {
 
     fun msLeft(level: Int, rate: Double?): Long? = rate?.let { (level / it * HOUR).toLong() }
 
+    /** %/hour over the last 3 unplugged hours (needs 1 measured hour and a 2% drop): reacts to how the phone is used now. */
+    fun recentRate(samples: List<Sample>, now: Long): Double? {
+        val s = Drain.discharge(samples, now - 3 * HOUR, now)
+        return if (s.hours >= 1 && s.percent >= 2) s.perHour else null
+    }
+
+    /** Instant figure from the battery chip: remaining charge / current draw. Null when the device reports nothing sane. */
+    fun instantMs(ctx: Context, level: Int): Long? {
+        val bm = ctx.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        var cur = kotlin.math.abs(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW))
+        var cc = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
+        if (cur == 0L || cur == Long.MIN_VALUE || cc <= 0L || cc == Long.MIN_VALUE || level <= 0) return null
+        if (cur < 5_000) cur *= 1000          // some phones report mA instead of µA
+        if (cc < 100_000) cc *= 1000          // and mAh instead of µAh
+        val cap = cc * 100 / level            // implied full capacity, µAh
+        if (cap !in 1_000_000..15_000_000 || cur !in 10_000..6_000_000) return null
+        return (cc.toDouble() / cur * HOUR).toLong()
+    }
+
+    /**
+     * Time left, available from the first second: blends the last 3 hours with the 14-day average when both exist,
+     * otherwise uses whichever exists, otherwise the live current draw. The last 1% is not counted (phones shut down there).
+     */
+    fun left(ctx: Context, level: Int, samples: List<Sample>, now: Long): Long? {
+        val usable = (level - 1).coerceAtLeast(0)
+        val r = recentRate(samples, now); val l = drainRate(samples, now)
+        val rate = if (r != null && l != null) (r + l) / 2 else r ?: l
+        if (rate != null) return msLeft(usable, rate)
+        return instantMs(ctx, level)?.let { it * usable / level.coerceAtLeast(1) }
+    }
+
     /** Charging sessions as %/hour, oldest first. A session needs 30 minutes and a gain. */
     fun chargeSessions(samples: List<Sample>): List<Double> {
         val out = ArrayList<Double>(); var start: Sample? = null; var last: Sample? = null

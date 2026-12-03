@@ -150,7 +150,7 @@
     <string name="heat_body">מתריע כשהטלפון מעל 42°. נבדק בערך כל 15 דקות, אז זה יכול להגיע באיחור.</string>
     <string name="est_left">נשארו בערך %1$s</string>
     <string name="est_full">מלא בעוד %1$s בערך</string>
-    <string name="est_learning">הזמן שנשאר יופיע אחרי כמה שעות מדידה</string>
+    <string name="est_learning">אין עדיין נתון מהסוללה</string>
     <string name="sos_title">סוללה חלשה</string>
     <string name="sos_body">שני הצעדים שהכי מאריכים את מה שנשאר.</string>
     <string name="sos_saver">להפעיל חיסכון בסוללה</string>

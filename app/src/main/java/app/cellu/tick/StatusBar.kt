@@ -36,7 +36,7 @@ object StatusBar {
         val b = BatteryReader.read(ctx)
         val samples = Store.log(ctx)
         val now = System.currentTimeMillis()
-        val ms = if (b.charging) Estimate.msToFull(ctx, b.levelPercent, samples) else Estimate.msLeft(b.levelPercent, Estimate.drainRate(samples, now))
+        val ms = if (b.charging) Estimate.msToFull(ctx, b.levelPercent, samples) else Estimate.left(ctx, b.levelPercent, samples, now)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, l.getString(R.string.status_channel), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
         val icon = if (ms == null) "${b.levelPercent}%" else if (ms < 3_600_000L) "${ms / 60_000}" + l.getString(R.string.unit_min) else "${(ms + 1_800_000L) / 3_600_000L}" + l.getString(R.string.unit_hour)
         val title = when {
