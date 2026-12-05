@@ -110,20 +110,6 @@ object Estimate {
         return if (pct in 30..115) pct.coerceAtMost(100) else null
     }
 
-    /** Charges in the last 7 days that gained 10%+ : how many stopped below 90%. Null until 3 such charges. */
-    fun habits(samples: List<Sample>, now: Long): Pair<Int, Int>? {
-        var good = 0; var total = 0
-        var start: Sample? = null; var last: Sample? = null; var max = 0
-        fun close() { val a = start; if (a != null && max - a.level >= 10) { total++; if (max < 90) good++ } }
-        for (x in samples.filter { it.time >= now - 7 * Drain.DAY }.sortedBy { it.time }) {
-            val l = last
-            if (x.charging && l != null && x.time - l.time <= 2 * HOUR) { last = x; max = maxOf(max, x.level) }
-            else { close(); if (x.charging) { start = x; last = x; max = x.level } else { start = null; last = null; max = 0 } }
-        }
-        close()
-        return if (total >= 3) good to total else null
-    }
-
     /** Time until 80%: the user's measured charge speed (sessions below 80%), else the system's time-to-full scaled down. */
     fun msTo80(ctx: Context, level: Int, samples: List<Sample>): Long? {
         if (level >= 80) return null

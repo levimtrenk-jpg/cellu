@@ -190,6 +190,4 @@
     <string name="c80_title">Reaches 80%% in %s</string>
     <string name="c80_body">You get an alert the moment it happens, then you can unplug. If your phone has Battery Protection or a charge limit, it is in battery settings.</string>
     <string name="c80_btn">Open battery settings</string>
-    <string name="habit_title">Charging habits this week</string>
-    <string name="habit_body">%1$d of %2$d charges stopped below 90%%</string>
 </resources>

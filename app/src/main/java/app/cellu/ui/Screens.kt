@@ -169,14 +169,6 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onRefresh: () -> Unit) {
                     SecondaryButton(stringResource(R.string.c80_btn)) { Haptics.click(view); ctx.startActivity(Intent(Intent.ACTION_POWER_USAGE_SUMMARY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }
             }
-            val habits = remember(r) { app.cellu.data.Estimate.habits(Store.log(ctx), System.currentTimeMillis()) }
-            if (habits != null) Panel {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.habit_title), color = CelluColors.Muted, fontSize = 14.sp)
-                    Text("${habits.first}/${habits.second}", color = CelluColors.Green, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                }
-                Body(stringResource(R.string.habit_body, habits.first, habits.second))
-            }
         }
         Panel(Modifier.padding(vertical = 4.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {

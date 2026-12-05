@@ -66,3 +66,6 @@ Background-app steps in the Fixes card; ring closes to full circle + pulse + dot
 - חום: התראה קיימת ב-42° (לא שונתה). כפתור פותח הגדרות סוללה כלליות (אין deep link אחיד ל"הגנת סוללה").
 - לא בוצע: קיפול "זמן/חשודים/חיסכון" לשורה אחת, נשאר כמו קודם.
 - לבדוק במכשיר: האם designMah חוזר (reflection על PowerProfile), ושההתראה ב-80% מגיעה בזמן.
+
+## v0.5.1
+- הוסר "הרגלי טעינה" לבקשת לוי.
