@@ -32,4 +32,11 @@ object BatteryReader {
         if (microAh <= 0 || microAh == Int.MIN_VALUE) return null
         return (microAh / 1000f * 100f / levelPercent).toInt().takeIf { it in 500..20000 }
     }
+
+    /** Factory battery capacity (mAh) from the system power profile; null when the device hides it. */
+    fun designMah(context: Context): Int? = runCatching {
+        val c = Class.forName("com.android.internal.os.PowerProfile")
+        val pp = c.getConstructor(Context::class.java).newInstance(context)
+        (c.getMethod("getBatteryCapacity").invoke(pp) as Double).toInt()
+    }.getOrNull()?.takeIf { it in 1000..20000 }
 }

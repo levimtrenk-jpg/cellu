@@ -145,6 +145,39 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onRefresh: () -> Unit) {
     androidx.compose.material3.pulltorefresh.PullToRefreshBox(isRefreshing = refreshing, onRefresh = { Haptics.tick(view); refreshing = true; onRefresh() }, modifier = Modifier.weight(1f)) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Cellu", color = CelluColors.Ice, fontSize = 24.sp, fontFamily = Rubik, fontWeight = FontWeight.Bold)
+        if (r != null) {
+            val health = remember(r) { app.cellu.data.Estimate.health(app.cellu.data.BatteryReader.designMah(ctx), Store.history(ctx)) }
+            if (health != null) Panel {
+                Text(stringResource(R.string.health_title), color = CelluColors.Muted, fontSize = 14.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column {
+                        Text("$health%", color = CelluColors.Ice, fontSize = 44.sp, fontFamily = Rubik, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.health_of), color = CelluColors.Muted, fontSize = 13.sp)
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(stringResource(if (health >= 90) R.string.health_great else if (health >= 80) R.string.health_ok else R.string.health_worn), color = CelluColors.Green, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        r.battery.cycles?.let { Text(stringResource(R.string.health_cycles, it), color = CelluColors.Muted, fontSize = 13.sp) }
+                    }
+                }
+                Body(stringResource(R.string.health_note))
+            }
+            if (r.battery.charging && r.battery.levelPercent < 80) {
+                val to80 = remember(r) { app.cellu.data.Estimate.msTo80(ctx, r.battery.levelPercent, Store.log(ctx)) }
+                if (to80 != null) Panel {
+                    Text(stringResource(R.string.c80_title, app.cellu.data.Estimate.hm(to80)), color = CelluColors.Ice, fontSize = 18.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold)
+                    Body(stringResource(R.string.c80_body))
+                    SecondaryButton(stringResource(R.string.c80_btn)) { Haptics.click(view); ctx.startActivity(Intent(Intent.ACTION_POWER_USAGE_SUMMARY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
+            }
+            val habits = remember(r) { app.cellu.data.Estimate.habits(Store.log(ctx), System.currentTimeMillis()) }
+            if (habits != null) Panel {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(stringResource(R.string.habit_title), color = CelluColors.Muted, fontSize = 14.sp)
+                    Text("${habits.first}/${habits.second}", color = CelluColors.Green, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
+                Body(stringResource(R.string.habit_body, habits.first, habits.second))
+            }
+        }
         Panel(Modifier.padding(vertical = 4.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (r == null) {

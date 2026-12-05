@@ -180,4 +180,16 @@
     <string name="notif_bed_body">נשארו %1$d%%. חברו לפני השינה כדי להתחיל מחר מלא.</string>
     <string name="sus_title">הכי בשימוש היום</string>
     <string name="sus_time">%1$s היום, מסך ורקע</string>
+    <string name="health_title">בריאות הסוללה</string>
+    <string name="health_of">מהקיבולת המקורית</string>
+    <string name="health_great">מצוינת</string>
+    <string name="health_ok">טובה</string>
+    <string name="health_worn">נשחקת</string>
+    <string name="health_cycles">%d מחזורי טעינה</string>
+    <string name="health_note">מדוד לפי מה שהטלפון מדווח על הסוללה</string>
+    <string name="c80_title">יגיע ל-80% בעוד %s</string>
+    <string name="c80_body">תקבל התראה ברגע שזה קורה, ואז אפשר לנתק. אם יש בטלפון "הגנת סוללה" או "הגבלת טעינה", היא בהגדרות הסוללה.</string>
+    <string name="c80_btn">פתח הגדרות סוללה</string>
+    <string name="habit_title">הרגלי טעינה השבוע</string>
+    <string name="habit_body">%1$d מתוך %2$d טעינות נעצרו לפני 90%%</string>
 </resources>

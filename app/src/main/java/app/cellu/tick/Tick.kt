@@ -140,8 +140,37 @@ class TickWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
     }
 }
 
+/** One delayed job per charge: fires when 80% is expected, so the alert is on time without polling. Re-schedules itself if charging was slower than expected. */
+object Charge80 {
+    fun schedule(ctx: Context) {
+        if (!Store.chargeAlert(ctx)) return
+        val b = BatteryReader.read(ctx)
+        if (!b.charging || b.levelPercent >= 80) return
+        val ms = Estimate.msTo80(ctx, b.levelPercent, Store.log(ctx)) ?: return
+        val req = androidx.work.OneTimeWorkRequestBuilder<Charge80Worker>().setInitialDelay(ms.coerceAtLeast(60_000L), TimeUnit.MILLISECONDS).build()
+        WorkManager.getInstance(ctx).enqueueUniqueWork("cellu-80", androidx.work.ExistingWorkPolicy.REPLACE, req)
+    }
+}
+
+class Charge80Worker(c: Context, p: WorkerParameters) : Worker(c, p) {
+    override fun doWork(): Result {
+        val ctx = applicationContext
+        val b = BatteryReader.read(ctx)
+        if (!b.charging || !Store.chargeAlert(ctx)) return Result.success()
+        if (b.levelPercent >= 78) {
+            if (!Store.chargeNotified(ctx)) {
+                val l = app.cellu.data.Lang.wrap(ctx)
+                Guard.notify(ctx, 3, l.getString(R.string.notif_charge_title), l.getString(R.string.notif_charge_body))
+                Store.setChargeNotified(ctx, true)
+            }
+        } else Charge80.schedule(ctx)
+        return Result.success()
+    }
+}
+
 class ChargeStartWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
     override fun doWork(): Result {
+        runCatching { Charge80.schedule(applicationContext) }
         runCatching { StatusBar.update(applicationContext) }
         runCatching { CelluWidget.refresh(applicationContext) }
         return Result.success()
