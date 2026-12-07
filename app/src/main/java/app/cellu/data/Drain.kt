@@ -22,6 +22,20 @@ object Drain {
         return Stat(pct, ms / HOUR.toDouble())
     }
 
+    data class UahStat(val uah: Long, val hours: Double)
+
+    /** Same as [discharge] but in µAh from the chip's charge counter: 1000x finer than whole percents. Only pairs where both samples carry a reading. */
+    fun dischargeUah(samples: List<Sample>, from: Long, to: Long): UahStat {
+        val s = samples.filter { it.time in from..to }.sortedBy { it.time }
+        var uah = 0L; var ms = 0L
+        for (k in 1 until s.size) {
+            val a = s[k - 1]; val b = s[k]
+            if (a.charging || b.charging || a.uah <= 0 || b.uah <= 0 || b.time - a.time > MAX_GAP || b.uah > a.uah) continue
+            uah += a.uah - b.uah; ms += b.time - a.time
+        }
+        return UahStat(uah, ms / HOUR.toDouble())
+    }
+
     /** Average %/hour while unplugged, before and after the first fix. Null until 3 days of each exist. */
     fun beforeAfter(samples: List<Sample>, fixAt: Long?, now: Long): Pair<Stat, Stat>? {
         if (fixAt == null || samples.isEmpty()) return null
@@ -33,8 +47,8 @@ object Drain {
         return before to after
     }
 
-    fun encode(list: List<Sample>) = list.joinToString(";") { "${it.time},${it.level},${if (it.charging) 1 else 0}" }
+    fun encode(list: List<Sample>) = list.joinToString(";") { "${it.time},${it.level},${if (it.charging) 1 else 0},${it.uah}" }
     fun decode(raw: String?): List<Sample> = raw?.split(";")?.mapNotNull { e ->
-        e.split(",").takeIf { it.size == 3 }?.let { runCatching { Sample(it[0].toLong(), it[1].toInt(), it[2] == "1") }.getOrNull() }
+        e.split(",").takeIf { it.size == 3 || it.size == 4 }?.let { runCatching { Sample(it[0].toLong(), it[1].toInt(), it[2] == "1", it.getOrNull(3)?.toLong() ?: 0L) }.getOrNull() }
     } ?: emptyList()
 }

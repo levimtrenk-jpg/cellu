@@ -6,7 +6,8 @@ import org.json.JSONObject
 import java.time.LocalDate
 
 data class DayScore(val day: Long, val score: Int, val capacityMah: Int?)
-data class Sample(val time: Long, val level: Int, val charging: Boolean)
+/** uah = charge left in the battery in µAh as the chip reports it; 0 when unknown. */
+data class Sample(val time: Long, val level: Int, val charging: Boolean, val uah: Long = 0L)
 
 /** Everything stays on the device in one private preferences file. */
 object Store {

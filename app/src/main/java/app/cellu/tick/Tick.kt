@@ -90,7 +90,7 @@ class TickWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
                 }
             } else if (!b.charging) Store.setChargeNotified(ctx, false)
         }
-        Store.appendLog(ctx, app.cellu.data.Sample(System.currentTimeMillis(), b.levelPercent, b.charging))
+        Store.appendLog(ctx, app.cellu.data.Sample(System.currentTimeMillis(), b.levelPercent, b.charging, BatteryReader.chargeUah(ctx) ?: 0L))
         if (Store.heatAlert(ctx)) {
             if (b.temperatureC >= 42f && !Store.heatNotified(ctx)) {
                 val l = app.cellu.data.Lang.wrap(ctx)

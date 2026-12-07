@@ -39,4 +39,13 @@ object BatteryReader {
         val pp = c.getConstructor(Context::class.java).newInstance(context)
         (c.getMethod("getBatteryCapacity").invoke(pp) as Double).toInt()
     }.getOrNull()?.takeIf { it in 1000..20000 }
+
+    /** Charge left in the battery in µAh (some phones report mAh, so small values are scaled). Null when unreported. */
+    fun chargeUah(context: Context): Long? {
+        val bm = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager ?: return null
+        var v = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
+        if (v <= 0L || v == Long.MIN_VALUE) return null
+        if (v < 100_000) v *= 1000
+        return v
+    }
 }

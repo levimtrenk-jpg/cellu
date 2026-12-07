@@ -48,11 +48,11 @@ object StatusBar {
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(IconCompat.createWithBitmap(draw(icon)))
             .setContentTitle(title)
-            .setContentText(detail(l, b.levelPercent, b.charging, Estimate.rate(samples, now)))
+            .setContentText(detail(l, b.levelPercent, b.charging, Estimate.ratePct(ctx, b.levelPercent, samples, now)))
             .setOngoing(true).setSilent(true).setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(open)
-            .setShowWhen(false)
+            .apply { if (ms != null) setWhen(now + ms).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true) }
             .build()
         nm.notify(ID, n)
     }

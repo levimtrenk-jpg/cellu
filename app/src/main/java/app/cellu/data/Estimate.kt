@@ -37,6 +37,27 @@ object Estimate {
         return Triple(cur, cc, cap)
     }
 
+    /** µAh/hour: last 3 hours (needs 30 min and 15 mAh) blended 60/40 with 14 days (needs 3 h and 100 mAh). Null until measured. */
+    fun uahRate(samples: List<Sample>, now: Long): Double? {
+        val a = Drain.dischargeUah(samples, now - 3 * HOUR, now).let { if (it.hours >= 0.5 && it.uah >= 15_000) it.uah / it.hours else null }
+        val b = Drain.dischargeUah(samples, now - 14 * Drain.DAY, now).let { if (it.hours >= 3 && it.uah >= 100_000) it.uah / it.hours else null }
+        return if (a != null && b != null) 0.6 * a + 0.4 * b else a ?: b
+    }
+
+    /** Time left in ms from remaining µAh (minus the last 1% the phone never reaches) and a µAh/hour rate. */
+    fun uahLeftMs(remainingUah: Long, level: Int, uahPerHour: Double): Long? {
+        if (level <= 0 || uahPerHour <= 0) return null
+        val reserve = remainingUah / level
+        return ((remainingUah - reserve).coerceAtLeast(0) / uahPerHour * HOUR).toLong()
+    }
+
+    /** %/hour for display, from the same source the time uses. */
+    fun ratePct(ctx: Context, level: Int, samples: List<Sample>, now: Long): Double? {
+        val ur = uahRate(samples, now); val cnt = BatteryReader.chargeUah(ctx)
+        if (ur != null && cnt != null && level > 0) return ur / (cnt * 100.0 / level) * 100
+        return rate(samples, now)
+    }
+
     /** The %/hour used for the estimate: the last 3 hours blended with the 14-day average, whichever exist. */
     fun rate(samples: List<Sample>, now: Long): Double? {
         val r = recentRate(samples, now); val l = drainRate(samples, now)
@@ -68,6 +89,8 @@ object Estimate {
      */
     fun left(ctx: Context, level: Int, samples: List<Sample>, now: Long): Long? {
         val usable = (level - 1).coerceAtLeast(0)
+        val ur = uahRate(samples, now); val cnt = BatteryReader.chargeUah(ctx)
+        if (ur != null && cnt != null) uahLeftMs(cnt, level, ur)?.let { return it }
         val rate = rate(samples, now)
         if (rate != null) return msLeft(usable, rate)
         return instantMs(ctx, level)?.let { it * usable / level.coerceAtLeast(1) }
