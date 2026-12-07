@@ -46,7 +46,7 @@ object Estimate {
     /** "3 שעות ו-6 דק׳" style text. */
     fun words(ctx: Context, ms: Long): String {
         val m = (ms / 60_000).coerceAtLeast(0)
-        return if (m < 60) ctx.getString(app.cellu.R.string.dur_m, m.toInt()) else ctx.getString(app.cellu.R.string.dur_hm, (m / 60).toInt(), (m % 60).toInt())
+        return if (m < 60) ctx.getString(app.cellu.R.string.dur_m, m.toInt()) else ctx.getString(app.cellu.R.string.dur_h_m, (m / 60).toInt(), (m % 60).toInt())
     }
 
     /** Instant figure from the battery chip: remaining charge / current draw. Null when the device reports nothing sane. */

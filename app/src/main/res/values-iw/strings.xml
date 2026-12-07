@@ -190,7 +190,5 @@
     <string name="c80_title">יגיע ל-80% בעוד %s</string>
     <string name="c80_body">תקבל התראה ברגע שזה קורה, ואז אפשר לנתק. אם יש בטלפון "הגנת סוללה" או "הגבלת טעינה", היא בהגדרות הסוללה.</string>
     <string name="c80_btn">פתח הגדרות סוללה</string>
-    <string name="dur_hm">%1$d שעות ו-%2$d דק׳</string>
-    <string name="dur_m">%1$d דק׳</string>
     <string name="bar_rate">%1$d%% · צריכה בערך %2$s%% בשעה</string>
 </resources>
