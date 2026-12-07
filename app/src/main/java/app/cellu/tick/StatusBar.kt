@@ -41,21 +41,24 @@ object StatusBar {
         val icon = if (ms == null) "${b.levelPercent}%" else if (ms < 3_600_000L) "${ms / 60_000}" + l.getString(R.string.unit_min) else "${(ms + 1_800_000L) / 3_600_000L}" + l.getString(R.string.unit_hour)
         val title = when {
             ms == null -> "${b.levelPercent}% · " + l.getString(R.string.est_learning)
-            b.charging -> l.getString(R.string.est_full, Estimate.hm(ms))
-            else -> l.getString(R.string.est_left, Estimate.hm(ms))
+            b.charging -> l.getString(R.string.est_full, Estimate.words(l, ms))
+            else -> l.getString(R.string.est_left, Estimate.words(l, ms))
         }
         val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(IconCompat.createWithBitmap(draw(icon)))
             .setContentTitle(title)
-            .setContentText(l.getString(R.string.bar_legend))
+            .setContentText(detail(l, b.levelPercent, b.charging, Estimate.rate(samples, now)))
             .setOngoing(true).setSilent(true).setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(open)
-            .apply { if (ms != null) setWhen(now + ms).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true) }
+            .setShowWhen(false)
             .build()
         nm.notify(ID, n)
     }
+
+    private fun detail(l: Context, level: Int, charging: Boolean, rate: Double?): String =
+        if (!charging && rate != null) l.getString(R.string.bar_rate, level, "%.1f".format(rate)) else "$level%"
 
     private fun draw(text: String): Bitmap {
         val size = 96

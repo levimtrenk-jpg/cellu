@@ -37,6 +37,18 @@ object Estimate {
         return Triple(cur, cc, cap)
     }
 
+    /** The %/hour used for the estimate: the last 3 hours blended with the 14-day average, whichever exist. */
+    fun rate(samples: List<Sample>, now: Long): Double? {
+        val r = recentRate(samples, now); val l = drainRate(samples, now)
+        return if (r != null && l != null) (r + l) / 2 else r ?: l
+    }
+
+    /** "3 שעות ו-6 דק׳" style text. */
+    fun words(ctx: Context, ms: Long): String {
+        val m = (ms / 60_000).coerceAtLeast(0)
+        return if (m < 60) ctx.getString(app.cellu.R.string.dur_m, m.toInt()) else ctx.getString(app.cellu.R.string.dur_hm, (m / 60).toInt(), (m % 60).toInt())
+    }
+
     /** Instant figure from the battery chip: remaining charge / current draw. Null when the device reports nothing sane. */
     fun instantMs(ctx: Context, level: Int): Long? = chip(ctx, level)?.let { (cur, cc, _) -> (cc.toDouble() / cur * HOUR).toLong() }
 
@@ -56,8 +68,7 @@ object Estimate {
      */
     fun left(ctx: Context, level: Int, samples: List<Sample>, now: Long): Long? {
         val usable = (level - 1).coerceAtLeast(0)
-        val r = recentRate(samples, now); val l = drainRate(samples, now)
-        val rate = if (r != null && l != null) (r + l) / 2 else r ?: l
+        val rate = rate(samples, now)
         if (rate != null) return msLeft(usable, rate)
         return instantMs(ctx, level)?.let { it * usable / level.coerceAtLeast(1) }
     }
