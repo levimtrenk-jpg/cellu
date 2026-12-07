@@ -207,6 +207,12 @@ fun HomeScreen(tick: Int, onFix: () -> Unit, onRefresh: () -> Unit) {
             }
             Text(if (est != null) stringResource(est.first, est.second) else stringResource(R.string.est_learning), color = if (est != null) CelluColors.Ice else CelluColors.Muted,
                 fontSize = if (est != null) 20.sp else 14.sp, fontFamily = Rubik, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            if (!r.battery.charging) {
+                val nowMs by produceState<Long?>(null, r) { value = withContext(Dispatchers.Default) { runCatching { app.cellu.data.Estimate.nowMs(ctx, r.battery.levelPercent) }.getOrNull() } }
+                val recent = remember(r) { app.cellu.data.Estimate.ratePct(ctx, r.battery.levelPercent, Store.log(ctx), System.currentTimeMillis()) }
+                nowMs?.let { Body(stringResource(R.string.now_left, app.cellu.data.Estimate.words(ctx, it))) }
+                recent?.let { Body(stringResource(R.string.rate_recent, "%.1f".format(it))) }
+            }
             val suspects by produceState(emptyList<app.cellu.data.AppUsage>(), r) {
                 value = if (r.usageAccess) withContext(Dispatchers.Default) {
                     val midnight = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()

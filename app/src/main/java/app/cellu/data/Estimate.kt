@@ -81,6 +81,15 @@ object Estimate {
         return ((fast / ratePctPerHour + slow / (ratePctPerHour * 0.5)) * HOUR).toLong()
     }
 
+    /** "If you keep going like right now": remaining charge over the average of 4 current readings taken over ~0.75 s. Blocking; call off the main thread. */
+    fun nowMs(ctx: Context, level: Int): Long? {
+        val reads = ArrayList<Triple<Long, Long, Long>>()
+        repeat(4) { i -> if (i > 0) Thread.sleep(250); chip(ctx, level)?.let { reads += it } }
+        if (reads.size < 3) return null
+        val avg = reads.map { it.first }.average()
+        return uahLeftMs(reads.last().second, level, avg)
+    }
+
     private fun chipToFull(ctx: Context, level: Int): Long? = chip(ctx, level)?.let { (cur, _, cap) -> taperToFullMs(level, cur.toDouble() / cap * 100) }
 
     /**

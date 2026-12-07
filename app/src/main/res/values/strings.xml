@@ -191,4 +191,6 @@
     <string name="c80_body">You get an alert the moment it happens, then you can unplug. If your phone has Battery Protection or a charge limit, it is in battery settings.</string>
     <string name="c80_btn">Open battery settings</string>
     <string name="bar_rate">%1$d%% · using about %2$s%% per hour</string>
+    <string name="now_left">If you keep going like right now: about %1$s</string>
+    <string name="rate_recent">Recent use: %1$s%% per hour</string>
 </resources>

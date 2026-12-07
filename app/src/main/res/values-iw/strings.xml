@@ -191,4 +191,6 @@
     <string name="c80_body">תקבל התראה ברגע שזה קורה, ואז אפשר לנתק. אם יש בטלפון "הגנת סוללה" או "הגבלת טעינה", היא בהגדרות הסוללה.</string>
     <string name="c80_btn">פתח הגדרות סוללה</string>
     <string name="bar_rate">%1$d%% · צריכה בערך %2$s%% בשעה</string>
+    <string name="now_left">אם תמשיך כמו עכשיו: בערך %1$s</string>
+    <string name="rate_recent">צריכה אחרונה: %1$s%% בשעה</string>
 </resources>
