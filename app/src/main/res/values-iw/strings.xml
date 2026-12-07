@@ -148,8 +148,8 @@
     <string name="ba_note">השימוש שלך משתנה מיום ליום, אז זו מגמה ולא הוכחה.</string>
     <string name="heat_title">התראת חום</string>
     <string name="heat_body">מתריע כשהטלפון מעל 42°. נבדק בערך כל 15 דקות, אז זה יכול להגיע באיחור.</string>
-    <string name="est_left">נשארו בערך %1$s</string>
-    <string name="est_full">מלא בעוד %1$s בערך</string>
+    <string name="est_left">עד כיבוי: בערך %1$s</string>
+    <string name="est_full">עד טעינה מלאה: בערך %1$s</string>
     <string name="est_learning">אין עדיין נתון מהסוללה</string>
     <string name="sos_title">סוללה חלשה</string>
     <string name="sos_body">שני הצעדים שהכי מאריכים את מה שנשאר.</string>

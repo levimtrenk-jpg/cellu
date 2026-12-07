@@ -12,4 +12,6 @@ class HealthTest {
     @Test fun healthNeedsThreeReadings() = assertNull(Estimate.health(4000, listOf(d(3600), d(3600))))
     @Test fun healthRejectsNonsense() = assertNull(Estimate.health(4000, listOf(d(9000), d(9000), d(9000))))
     @Test fun healthNeedsDesign() = assertNull(Estimate.health(null, listOf(d(3600), d(3600), d(3600))))
+    @Test fun taperAddsSlowTail() = assertEquals(((30 / 30.0 + 20 / 15.0) * 3_600_000L).toLong(), Estimate.taperToFullMs(50, 30.0))
+    @Test fun taperAbove80IsAllSlow() = assertEquals((10 / 15.0 * 3_600_000L).toLong(), Estimate.taperToFullMs(90, 30.0))
 }

@@ -24,8 +24,8 @@ object Estimate {
         return if (s.hours >= 1 && s.percent >= 2) s.perHour else null
     }
 
-    /** Instant figure from the battery chip: remaining charge / current draw. Null when the device reports nothing sane. */
-    fun instantMs(ctx: Context, level: Int): Long? {
+    /** Live reading from the battery chip: (current µA, charge now µAh, implied full capacity µAh). Null when the device reports nothing sane. */
+    private fun chip(ctx: Context, level: Int): Triple<Long, Long, Long>? {
         val bm = ctx.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
         var cur = kotlin.math.abs(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW))
         var cc = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
@@ -34,8 +34,21 @@ object Estimate {
         if (cc < 100_000) cc *= 1000          // and mAh instead of µAh
         val cap = cc * 100 / level            // implied full capacity, µAh
         if (cap !in 1_000_000..15_000_000 || cur !in 10_000..6_000_000) return null
-        return (cc.toDouble() / cur * HOUR).toLong()
+        return Triple(cur, cc, cap)
     }
+
+    /** Instant figure from the battery chip: remaining charge / current draw. Null when the device reports nothing sane. */
+    fun instantMs(ctx: Context, level: Int): Long? = chip(ctx, level)?.let { (cur, cc, _) -> (cc.toDouble() / cur * HOUR).toLong() }
+
+    /** Time to 100% when charging at [ratePctPerHour]: full speed up to 80%, then half speed for the last 20% (charging tapers off). */
+    fun taperToFullMs(level: Int, ratePctPerHour: Double): Long {
+        if (ratePctPerHour <= 0 || level >= 100) return 0
+        val fast = (80 - level).coerceIn(0, 100 - level)
+        val slow = 100 - maxOf(level, 80)
+        return ((fast / ratePctPerHour + slow / (ratePctPerHour * 0.5)) * HOUR).toLong()
+    }
+
+    private fun chipToFull(ctx: Context, level: Int): Long? = chip(ctx, level)?.let { (cur, _, cap) -> taperToFullMs(level, cur.toDouble() / cap * 100) }
 
     /**
      * Time left, available from the first second: blends the last 3 hours with the 14-day average when both exist,
@@ -70,12 +83,13 @@ object Estimate {
         return now < past[past.size / 2] * 0.5
     }
 
-    /** Time to full: the system's own figure on Android 9+, otherwise the user's measured charge speed. */
+    /** Time to full: the system's own figure on Android 9+, else the live charge current with taper, else the user's past charge speed. */
     fun msToFull(ctx: Context, level: Int, samples: List<Sample>): Long? {
         if (Build.VERSION.SDK_INT >= 28) {
             val v = (ctx.getSystemService(Context.BATTERY_SERVICE) as BatteryManager).computeChargeTimeRemaining()
             if (v > 0) return v
         }
+        chipToFull(ctx, level)?.let { return it }
         val past = chargeSessions(samples).sorted(); if (past.isEmpty()) return null
         return ((100 - level) / past[past.size / 2] * HOUR).toLong()
     }
@@ -113,6 +127,7 @@ object Estimate {
     /** Time until 80%: the user's measured charge speed (sessions below 80%), else the system's time-to-full scaled down. */
     fun msTo80(ctx: Context, level: Int, samples: List<Sample>): Long? {
         if (level >= 80) return null
+        chip(ctx, level)?.let { (cur, _, cap) -> return ((80 - level) / (cur.toDouble() / cap * 100) * HOUR).toLong() }
         val past = chargeSessions(samples).sorted()
         if (past.isNotEmpty()) return ((80 - level) / past[past.size / 2] * HOUR).toLong()
         return msToFull(ctx, level, samples)?.let { it * (80 - level) / (100 - level).coerceAtLeast(1) }

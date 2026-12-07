@@ -69,3 +69,7 @@ Background-app steps in the Fixes card; ring closes to full circle + pulse + dot
 
 ## v0.5.1
 - הוסר "הרגלי טעינה" לבקשת לוי.
+
+## v0.5.2
+- טעינה: זמן עד מלא = נתון המערכת, אחרת זרם חי + האטה אחרי 80% (taperToFullMs), אחרת היסטוריה. ניסוח: "עד כיבוי" / "עד טעינה מלאה".
+- לבדוק במכשיר מול זמן אמת.
